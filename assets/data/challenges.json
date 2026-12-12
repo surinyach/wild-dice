@@ -1,17 +1,217 @@
 [
   {
-    "id": "challenge_001",
+    "id": "new_challenge_001",
+    "type": "normal",
+    "title": "EL IMITADOR",
+    "text": "Imita a un personaje conocido sin decir su nombre. ¡Tus compañeros tienen 3 intentos para adivinarlo!",
+    "guessAttempts": 3,
+    "imageAsset": "assets/images/challenges/normal/challenge_001.png"
+  },
+  {
+    "id": "new_challenge_004",
+    "type": "normal",
+    "title": "PARECIDO RAZONABLE",
+    "text": "Encuentra en menos de 1 minuto un parecido entre otro jugador y algún personaje conocido.",
+    "durationSeconds": 60,
+    "imageAsset": "assets/images/challenges/normal/challenge_004.png"
+  },
+  {
+    "id": "new_challenge_005",
+    "type": "normal",
+    "title": "EL RISITAS",
+    "text": "Demuestra tu repertorio de risas. ¡Ríete desenfrenadamente de 3 formas completamente distintas!",
+    "imageAsset": "assets/images/challenges/normal/challenge_005.png"
+  },
+  {
+    "id": "new_challenge_006",
+    "type": "normal",
+    "title": "EL ACENTO",
+    "text": "Habla durante 1 minuto con el acento que elijan tus compañeros.",
+    "durationSeconds": 60,
+    "imageAsset": "assets/images/challenges/normal/challenge_006.png"
+  },
+  {
+    "id": "new_challenge_007",
+    "type": "normal",
+    "title": "PEGAJOSO",
+    "text": "Actúa como si todo lo que tocaras se quedara pegado a tus manos.",
+    "imageAsset": "assets/images/challenges/normal/challenge_007.png"
+  },
+  {
+    "id": "new_challenge_008",
+    "type": "normal",
+    "title": "EL SUELO ES LAVA",
+    "text": "¡El suelo quema! Encuentra un lugar seguro donde refugiarte sin tocar la lava.",
+    "safetyNotice": "Muévete solo si el espacio es seguro.",
+    "imageAsset": "assets/images/challenges/normal/challenge_008.png"
+  },
+  {
+    "id": "new_challenge_009",
+    "type": "normal",
+    "title": "¡QUÉ MONADA!",
+    "text": "Saca tu lado más salvaje. Compórtate como un mono de la jungla durante 1 minuto.",
+    "durationSeconds": 60,
+    "imageAsset": "assets/images/challenges/normal/challenge_009.png"
+  },
+  {
+    "id": "new_challenge_010",
+    "type": "normal",
+    "title": "CHAMÁN DE LA LLUVIA",
+    "text": "Invoca a las nubes realizando tu mejor danza de la lluvia.",
+    "imageAsset": "assets/images/challenges/normal/challenge_010.png"
+  },
+  {
+    "id": "new_challenge_011",
+    "type": "normal",
+    "title": "IDIOMA INVENTADO",
+    "text": "Comunícate durante 1 minuto en un idioma completamente inventado.",
+    "durationSeconds": 60,
+    "imageAsset": "assets/images/challenges/normal/challenge_011.png"
+  },
+  {
+    "id": "new_challenge_012",
+    "type": "normal",
+    "title": "SOMBRAS",
+    "text": "Demuestra tus habilidades de boxeo luchando contra un rival imaginario.",
+    "safetyNotice": "Mantén una distancia segura respecto a las demás personas y los objetos.",
+    "imageAsset": "assets/images/challenges/normal/challenge_012.png"
+  },
+  {
+    "id": "new_challenge_002",
+    "type": "wild",
+    "title": "LA CATAPULTA",
+    "text": "Lanza una bola de papel hacia un punto despejado cercano al grupo más numeroso. ¡Demuestra tu puntería!",
+    "safetyNotice": "Respeta la seguridad de todos. No lances objetos peligrosos ni apuntes a personas.",
+    "imageAsset": "assets/images/challenges/wild/challenge_002.png"
+  },
+  {
+    "id": "new_challenge_013",
+    "type": "wild",
+    "title": "EL TROGLODITA",
+    "text": "Conviértete en un cavernícola durante 1 minuto. ¡Gruñe, grita y haz notar tu presencia!",
+    "durationSeconds": 60,
+    "safetyNotice": "Respeta la seguridad de todos y evita molestar de forma agresiva a otras personas.",
+    "imageAsset": "assets/images/challenges/wild/challenge_013.png"
+  },
+  {
+    "id": "new_challenge_014",
+    "type": "wild",
+    "title": "EL MUSCULITOS",
+    "text": "Acércate a una persona o grupo dispuesto a participar y presume de músculos como un auténtico culturista.",
+    "safetyNotice": "Mantén un ambiente divertido y respetuoso.",
+    "imageAsset": "assets/images/challenges/wild/challenge_014.png"
+  },
+  {
+    "id": "new_challenge_015",
+    "type": "wild",
+    "title": "EL BESUCÓN",
+    "text": "Elige un objeto cercano y protagoniza con él una apasionada escena romántica.",
+    "safetyNotice": "Hazlo de forma divertida y sin causar daño.",
+    "imageAsset": "assets/images/challenges/wild/challenge_015.png"
+  },
+  {
+    "id": "new_challenge_016",
+    "type": "wild",
+    "title": "EL SECRETO INCONFESABLE",
+    "text": "Confiesa un gusto, una afición o una curiosidad sobre ti que te dé vergüenza admitir.",
+    "safetyNotice": "Comparte solo lo que te sientas cómodo revelando.",
+    "imageAsset": "assets/images/challenges/wild/challenge_016.png"
+  },
+  {
+    "id": "new_challenge_017",
+    "type": "wild",
+    "title": "EL INTERROGATORIO",
+    "text": "Tienes 1 minuto para responder con sinceridad a 3 preguntas de sí o no de tus compañeros.",
+    "durationSeconds": 60,
+    "maxQuestions": 3,
+    "safetyNotice": "Respeta los límites personales. No obligues a nadie a responder preguntas incómodas.",
+    "imageAsset": "assets/images/challenges/wild/challenge_017.png"
+  },
+  {
+    "id": "new_challenge_018",
+    "type": "wild",
+    "title": "MAGIKARP",
+    "text": "Túmbate en el suelo y chapotea como un Magikarp fuera del agua durante 15 segundos.",
+    "minActionSeconds": 15,
+    "safetyNotice": "Hazlo solo si el espacio es seguro.",
+    "imageAsset": "assets/images/challenges/wild/challenge_018.png"
+  },
+  {
+    "id": "new_challenge_019",
+    "type": "wild",
+    "title": "PERREITO CHEKI CHEKI",
+    "text": "Es tu momento de brillar. ¡Demuestra tus mejores habilidades de perreo!",
+    "imageAsset": "assets/images/challenges/wild/challenge_019.png"
+  },
+  {
+    "id": "new_challenge_020",
+    "type": "wild",
+    "title": "GOLAZO",
+    "text": "Imagina que marcas el gol decisivo en el último minuto. ¡Celébralo por todo lo alto!",
+    "imageAsset": "assets/images/challenges/wild/challenge_020.png"
+  },
+  {
+    "id": "new_challenge_021",
+    "type": "wild",
+    "title": "DANZA DEL VIENTRE",
+    "text": "Convierte tu ombligo en el protagonista de una espectacular danza del vientre.",
+    "imageAsset": "assets/images/challenges/wild/challenge_021.png"
+  },
+  {
+    "id": "new_challenge_022",
+    "type": "pvp",
+    "title": "¡PEZ!",
+    "text": "Gritad «¡PEZ!» por turnos, aumentando la intensidad en cada ronda sin llegar a niveles molestos o dañinos. Pierde el primero que se rinda.",
+    "safetyNotice": "No grites a un volumen excesivo o perjudicial.",
+    "imageAsset": "assets/images/challenges/pvp/challenge_022.png"
+  },
+  {
+    "id": "new_challenge_003",
+    "type": "pvp",
+    "title": "MIRADITAS",
+    "text": "Miraos fijamente a los ojos. El primero que se ría o aparte la mirada pierde.",
+    "imageAsset": "assets/images/challenges/pvp/challenge_003.png"
+  },
+  {
+    "id": "new_challenge_023",
+    "type": "pvp",
+    "title": "FRÍO VS CALOR",
+    "text": "Uno se está congelando y el otro se está derritiendo. Gana quien interprete su sufrimiento de forma más convincente.",
+    "specialMode": "asymmetric_roles",
+    "roleAssignmentMode": "cold_vs_heat",
+    "roles": [
+      "Frío",
+      "Calor"
+    ],
+    "imageAsset": "assets/images/challenges/pvp/challenge_023.png"
+  },
+  {
+    "id": "new_challenge_024",
+    "type": "pvp",
+    "title": "LIMBO",
+    "text": "Pasad por debajo de una barra sin tocarla ni caer. Gana quien consiga superar la altura más baja.",
+    "safetyNotice": "Hazlo solo si disponéis de un lugar seguro.",
+    "imageAsset": "assets/images/challenges/pvp/challenge_024.png"
+  },
+  {
     "text": "Do 10 squats",
+    "id": "challenge_001",
+    "title": "Desafío de sentadillas",
+    "selectable": false,
     "type": "normal"
   },
   {
-    "id": "challenge_002",
     "text": "Sing the chorus of a song chosen by the group",
+    "id": "challenge_002",
+    "title": "A cantar",
+    "selectable": false,
     "type": "wild"
   },
   {
-    "id": "challenge_003",
     "text": "Challenge another player to a staring contest",
+    "id": "challenge_003",
+    "title": "Duelo de miradas",
+    "selectable": false,
     "type": "pvp"
   }
 ]

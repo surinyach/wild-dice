@@ -1,8 +1,8 @@
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:challenge_app/core/assets/app_assets.dart';
 import 'package:challenge_app/features/challenges/data/local_challenge_repository.dart';
+import 'package:challenge_app/features/game_lobby/domain/round_voting.dart';
 import 'package:challenge_app/services/firebase_auth_service.dart';
 import 'package:challenge_app/services/game_service.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -10,7 +10,7 @@ import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _FixedRandom extends Random {
+class _FixedRandom implements Random {
   _FixedRandom(this.value);
   final int value;
   @override
@@ -25,9 +25,11 @@ class _ChallengesBundle extends CachingAssetBundle {
   _ChallengesBundle(this.json);
   final String json;
   @override
-  Future<ByteData> load(String key) async => ByteData.view(Uint8List.fromList(
-    (key == AppAssets.challenges ? json : '').codeUnits,
-  ).buffer);
+  Future<ByteData> load(String key) async => ByteData.view(
+    Uint8List.fromList(
+      (key == AppAssets.challenges ? json : '').codeUnits,
+    ).buffer,
+  );
 }
 
 void main() {
@@ -39,47 +41,57 @@ void main() {
     {"id":"p","text":"pvp","type":"pvp"}
   ]''';
 
-  Future<GameService> makeService(FakeFirebaseFirestore firestore, int pick) async =>
-      GameService(
-        firestore: firestore,
-        random: _FixedRandom(pick),
-        authService: FirebaseAuthService(
-          auth: MockFirebaseAuth(
-            mockUser: MockUser(uid: uid, isAnonymous: true),
-            signedIn: true,
-          ),
-        ),
-        challengeRepository: LocalChallengeRepository(
-          assetBundle: _ChallengesBundle(data),
-        ),
-      );
+  Future<GameService> makeService(
+    FakeFirebaseFirestore firestore,
+    int pick, {
+    String user = uid,
+    String challengeData = data,
+  }) async => GameService(
+    firestore: firestore,
+    random: _FixedRandom(pick),
+    authService: FirebaseAuthService(
+      auth: MockFirebaseAuth(
+        mockUser: MockUser(uid: user, isAnonymous: true),
+        signedIn: true,
+      ),
+    ),
+    challengeRepository: LocalChallengeRepository(
+      assetBundle: _ChallengesBundle(challengeData),
+    ),
+  );
 
-  test('writes a valid complete normal round in a single game update', () async {
-    final firestore = FakeFirebaseFirestore();
-    final service = await makeService(firestore, 0);
-    final game = await service.createGame(nickname: 'Host', avatarId: 'a');
-    await service.startGame(game.id);
+  test(
+    'writes a valid complete normal round in a single game update',
+    () async {
+      final firestore = FakeFirebaseFirestore();
+      final service = await makeService(firestore, 0);
+      final game = await service.createGame(nickname: 'Host', avatarId: 'a');
+      await service.startGame(game.id);
+      await service.submitVote(game.id, 1, VoteChoice.completed);
 
-    final result = await service.generateRound(game.id);
+      final result = await service.generateRound(game.id);
 
-    expect(result.currentRound, 2);
-    expect(result.selectedChallengeType.name, 'normal');
-    expect(result.selectedPlayerUids, [uid]);
-    expect(result.selectedChallengeId, 'n');
-    final stored = (await firestore.collection('games').doc(game.id).get()).data()!;
-    expect(stored[GameService.selectedChallengeTypeField], 'normal');
-    expect(stored[GameService.selectedPlayerUidsField], [uid]);
-    expect(stored[GameService.selectedChallengeIdField], 'n');
-  });
+      expect(result.currentRound, 2);
+      expect(result.selectedChallengeType.name, 'normal');
+      expect(result.selectedPlayerUids, [uid]);
+      expect(result.selectedChallengeId, 'n');
+      final stored = (await firestore.collection('games').doc(game.id).get())
+          .data()!;
+      expect(stored[GameService.selectedChallengeTypeField], 'normal');
+      expect(stored[GameService.selectedPlayerUidsField], [uid]);
+      expect(stored[GameService.selectedChallengeIdField], 'n');
+    },
+  );
 
   test('pvp uses two different game participants', () async {
     final firestore = FakeFirebaseFirestore();
     final service = await makeService(firestore, 2);
     final game = await service.createGame(nickname: 'Host', avatarId: 'a');
-    await firestore.collection('games').doc(game.id).collection('players').doc('guest').set({
-      'ownerUid': 'guest', 'nickname': 'Guest', 'avatarId': 'b', 'score': 0, 'number': 2,
-    });
+    final guest = await makeService(firestore, 2, user: 'guest');
+    await guest.joinGame(game.id, nickname: 'Guest', avatarId: 'b');
     await service.startGame(game.id);
+    await service.submitVote(game.id, 1, VoteChoice.playerA);
+    await guest.submitVote(game.id, 1, VoteChoice.playerA);
 
     final result = await service.generateRound(game.id);
 
@@ -94,6 +106,7 @@ void main() {
     final service = await makeService(firestore, 1);
     final game = await service.createGame(nickname: 'Host', avatarId: 'a');
     await service.startGame(game.id);
+    await service.submitVote(game.id, 1, VoteChoice.completed);
 
     final result = await service.generateRound(game.id);
 
@@ -102,31 +115,65 @@ void main() {
     expect(result.selectedChallengeId, 'w');
   });
 
+  test(
+    'legacy challenges remain readable but are not selected for new rounds',
+    () async {
+      final firestore = FakeFirebaseFirestore();
+      final service = await makeService(
+        firestore,
+        0,
+        challengeData: '''[
+      {"id":"old","text":"old","type":"normal","selectable":false},
+      {"id":"new","text":"new","type":"normal"}
+    ]''',
+      );
+      final game = await service.createGame(nickname: 'Host', avatarId: 'a');
+      await service.startGame(game.id);
+      final stored = (await firestore.collection('games').doc(game.id).get())
+          .data()!;
+      expect(stored[GameService.selectedChallengeIdField], 'new');
+    },
+  );
+
   test('pvp fails with fewer than two participants', () async {
     final firestore = FakeFirebaseFirestore();
     final service = await makeService(firestore, 2);
     final game = await service.createGame(nickname: 'Host', avatarId: 'a');
+    final guest = await makeService(firestore, 2, user: 'guest');
+    await guest.joinGame(game.id, nickname: 'Guest', avatarId: 'avatar_02');
     await service.startGame(game.id);
+    await guest.leaveGame(game.id);
+    await service.finalizeVoting(game.id, 1, closeEarly: true);
 
     await expectLater(
       service.generateRound(game.id),
       throwsA(isA<GameServiceException>()),
     );
-    final stored = (await firestore.collection('games').doc(game.id).get()).data()!;
+    final stored = (await firestore.collection('games').doc(game.id).get())
+        .data()!;
     expect(stored[GameService.currentRoundField], 1);
-    expect(stored[GameService.selectedChallengeTypeField], isNull);
+    expect(stored[GameService.selectedChallengeTypeField], 'pvp');
   });
 
   test('missing games and empty participant lists fail', () async {
     final firestore = FakeFirebaseFirestore();
     final service = await makeService(firestore, 0);
-    await expectLater(service.generateRound('missing'), throwsA(isA<GameServiceException>()));
+    await expectLater(
+      service.generateRound('missing'),
+      throwsA(isA<GameServiceException>()),
+    );
     final gameRef = firestore.collection('games').doc('empty');
     await gameRef.set({
-      'code': 'EMPTY', 'status': 'in_progress', 'hostUid': 'host',
-      'currentRound': 1, 'totalRounds': 5,
+      'code': 'EMPTY',
+      'status': 'in_progress',
+      'hostUid': 'host',
+      'currentRound': 1,
+      'totalRounds': 5,
     });
-    await expectLater(service.generateRound('empty'), throwsA(isA<GameServiceException>()));
+    await expectLater(
+      service.generateRound('empty'),
+      throwsA(isA<GameServiceException>()),
+    );
   });
 
   test('fails when selected type has no valid local challenge', () async {
@@ -142,8 +189,14 @@ void main() {
       ),
     );
     final game = await service.createGame(nickname: 'Host', avatarId: 'a');
-    await service.startGame(game.id);
-    await expectLater(service.generateRound(game.id), throwsA(isA<GameServiceException>()));
-    expect((await firestore.collection('games').doc(game.id).get()).data()![GameService.currentRoundField], 1);
+    await expectLater(
+      service.startGame(game.id),
+      throwsA(isA<GameServiceException>()),
+    );
+    expect(
+      (await firestore.collection('games').doc(game.id).get())
+          .data()![GameService.currentRoundField],
+      1,
+    );
   });
 }

@@ -45,6 +45,8 @@ class LobbyReader implements GameLobbyReader {
   @override
   Future<void> startGame(String gameId) async {}
   @override
+  Future<void> advanceRound(String gameId) async {}
+  @override
   Stream<Game?> watchGame(String gameId) => games.stream;
   @override
   Future<void> leaveGame(String gameId) async {
@@ -87,11 +89,11 @@ void main() {
         final hostCard = find.byKey(const ValueKey('player-host'));
         final guestCard = find.byKey(const ValueKey('player-guest'));
         expect(
-          find.descendant(of: hostCard, matching: find.text('HOST')),
+          find.descendant(of: hostCard, matching: find.text('ANFITRIÓN')),
           findsOneWidget,
         );
         expect(
-          find.descendant(of: guestCard, matching: find.text('PLAYER')),
+          find.descendant(of: guestCard, matching: find.text('JUGADOR')),
           findsOneWidget,
         );
         final avatar = tester.widget<CircleAvatar>(
@@ -107,7 +109,7 @@ void main() {
         );
         if (uid == 'guest') {
           expect(
-            find.text('Waiting for the host to start the game'),
+            find.text('Esperando a que el anfitrión inicie la partida'),
             findsOneWidget,
           );
         }
@@ -149,7 +151,7 @@ void main() {
     service.players.add([guest]);
     await tester.pumpAndSettle();
     expect(find.text('Host Hero'), findsNothing);
-    expect(find.text('HOST'), findsOneWidget);
+    expect(find.text('ANFITRIÓN'), findsOneWidget);
     expect(find.byKey(const Key('start-game-button')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     expect(service.games.hasListener, false);
@@ -188,13 +190,15 @@ void main() {
           await tester.tap(find.byKey(const Key('game-lobby-back-button')));
         }
         await tester.pump();
-        expect(find.text('Leaving game\u2026'), findsOneWidget);
+        expect(find.text('Saliendo de la partida…'), findsOneWidget);
         await tester.tap(find.byKey(const Key('game-lobby-back-button')));
         expect(service.leaves, 1);
         service.pendingLeave!.completeError(Exception('permission-denied'));
         await tester.pumpAndSettle();
         expect(
-          find.text('Could not leave the game. Please try again.'),
+          find.text(
+            'No se ha podido abandonar la partida. Inténtalo de nuevo.',
+          ),
           findsOneWidget,
         );
         expect(find.byType(GameLobbyPage), findsOneWidget);
@@ -279,16 +283,16 @@ void main() {
     service.players.addError(Exception('permission-denied'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Could not load players. Please try again.'),
+      find.text('No se han podido cargar los jugadores. Inténtalo de nuevo.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('Reintentar'));
     await tester.pump();
     service.players.add([host, guest]);
     await tester.pumpAndSettle();
     expect(find.byType(ListTile), findsNWidgets(2));
     expect(
-      find.text('Could not load players. Please try again.'),
+      find.text('No se han podido cargar los jugadores. Inténtalo de nuevo.'),
       findsNothing,
     );
     expect(service.subscriptions, 2);

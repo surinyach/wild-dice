@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:challenge_app/services/firebase_auth_service.dart';
 import 'package:challenge_app/services/game_service.dart';
 import 'package:challenge_app/features/challenges/domain/challenge.dart';
@@ -5,7 +7,17 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+class _NormalRoundRandom implements Random {
+  @override
+  bool nextBool() => false;
+  @override
+  double nextDouble() => 0;
+  @override
+  int nextInt(int max) => 0;
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   const uid = 'anonymous-user-123';
 
   late FakeFirebaseFirestore firestore;
@@ -20,6 +32,7 @@ void main() {
     service = GameService(
       firestore: firestore,
       authService: FirebaseAuthService(auth: auth),
+      random: Random(0),
     );
   });
 
@@ -52,7 +65,9 @@ void main() {
         GameService.statusField,
         GameService.hostUidField,
         GameService.playerCountField,
+        GameService.activePlayerUidsField,
         GameService.currentRoundField,
+        GameService.currentRoundIdField,
         GameService.totalRoundsField,
         GameService.selectedChallengeTypeField,
         GameService.selectedPlayerUidsField,
@@ -82,6 +97,7 @@ void main() {
         GameService.avatarIdField: 'avatar_01',
         GameService.scoreField: 0,
         GameService.numberField: 1,
+        GameService.activeField: true,
       });
     });
 
@@ -114,7 +130,11 @@ void main() {
     test(
       'updates both realtime listeners and repeated starts are no-ops',
       () async {
-        final game = await service.createGame(nickname: 'Host', avatarId: 'a');
+        final game = await service.createGame(
+          nickname: 'Host',
+          avatarId: 'a',
+          code: 'START',
+        );
         final first = service
             .watchGame(game.id)
             .firstWhere((game) => game?.status == GameStatus.inProgress);
@@ -129,6 +149,7 @@ void main() {
         await service.startGame(game.id);
         expect((await reference.get()).data(), started);
         expect(started?['currentRound'], 1);
+        expect(started?[GameService.selectedChallengeIdField], isNotNull);
       },
     );
 
@@ -258,6 +279,7 @@ void main() {
         GameService.avatarIdField: 'avatar_02',
         GameService.scoreField: 0,
         GameService.numberField: 2,
+        GameService.activeField: true,
       });
       await secondService.joinGame(
         game.id,
@@ -525,7 +547,7 @@ void main() {
       GameStatus.finished,
       GameStatus.cancelled,
     ]) {
-      test('removes a player while preserving ${status.value}', () async {
+      test('handles a departure while preserving ${status.value}', () async {
         final game = await service.createGame(nickname: 'Host', avatarId: 'a');
         final guest = GameService(
           firestore: firestore,
@@ -547,24 +569,44 @@ void main() {
           await firestore.collection('games').doc(game.id).get(),
         );
         expect(updated.status, status);
-        expect(updated.data[GameService.playerCountField], 1);
-        expect(await service.watchPlayers(game.id).first, hasLength(1));
+        final players = await firestore
+            .collection('games')
+            .doc(game.id)
+            .collection('players')
+            .get();
+        if (status == GameStatus.lobby) {
+          expect(updated.data[GameService.playerCountField], 1);
+          expect(players.docs, hasLength(1));
+        } else if (status == GameStatus.inProgress) {
+          expect(updated.data[GameService.playerCountField], 1);
+          expect(players.docs, hasLength(2));
+          expect(
+            players.docs.singleWhere((p) => p.id == 'guest').data()['active'],
+            false,
+          );
+        } else {
+          expect(updated.data[GameService.playerCountField], 2);
+          expect(players.docs, hasLength(2));
+        }
       });
     }
   });
 
   group('validation', () {
     test(
-      'joining a started game is rejected but its player can leave',
+      'an existing player can reconnect to a started game and leave',
       () async {
         final game = await service.createGame(nickname: 'Host', avatarId: 'a');
         await service.startGame(game.id);
-        await expectLater(
-          service.joinGame(game.id, nickname: 'Host', avatarId: 'b'),
-          throwsA(_serviceError(GameServiceErrorCode.gameUnavailable)),
-        );
+        await service.joinGame(game.id, nickname: 'Host', avatarId: 'b');
         await service.leaveGame(game.id);
-        expect(await service.watchPlayers(game.id).first, isEmpty);
+        final host = await firestore
+            .collection('games')
+            .doc(game.id)
+            .collection('players')
+            .doc(uid)
+            .get();
+        expect(host.data()!['active'], false);
         expect(
           (await service.watchGame(game.id).first)?.status,
           GameStatus.cancelled,
@@ -578,6 +620,7 @@ void main() {
         final game = await service.createGame(nickname: 'Host', avatarId: 'a');
         GameService asUser(String id) => GameService(
           firestore: firestore,
+          random: _NormalRoundRandom(),
           authService: FirebaseAuthService(
             auth: MockFirebaseAuth(mockUser: MockUser(uid: id), signedIn: true),
           ),

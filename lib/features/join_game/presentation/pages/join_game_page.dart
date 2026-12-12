@@ -39,13 +39,12 @@ class _JoinGamePageState extends State<JoinGamePage> {
     if (_joining) return;
     final code = _codeController.text.trim().toUpperCase();
     if (code.isEmpty) {
-      setState(() => _error = 'Enter a game code.');
+      setState(() => _error = 'Introduce un código de partida.');
       return;
     }
     if (!widget.identityController.isValid) {
       setState(
-        () =>
-            _error = 'Choose your nickname and avatar on the Main Menu first.',
+        () => _error = 'Primero elige tu nombre y avatar en el menú principal.',
       );
       return;
     }
@@ -62,13 +61,7 @@ class _JoinGamePageState extends State<JoinGamePage> {
       if (game == null) {
         throw const GameServiceException(
           GameServiceErrorCode.gameNotFound,
-          'No game found. Check the code and try again.',
-        );
-      }
-      if (game.status != GameStatus.lobby) {
-        throw const GameServiceException(
-          GameServiceErrorCode.gameUnavailable,
-          'This game is no longer available to join.',
+          'No se ha encontrado la partida. Comprueba el código e inténtalo de nuevo.',
         );
       }
       await widget.gameService.joinGame(
@@ -84,7 +77,10 @@ class _JoinGamePageState extends State<JoinGamePage> {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Could not join the game. Please try again.');
+        setState(
+          () => _error =
+              'No se ha podido entrar en la partida. Inténtalo de nuevo.',
+        );
       }
     } finally {
       if (mounted) setState(() => _joining = false);
@@ -173,7 +169,7 @@ class _JoinGamePageState extends State<JoinGamePage> {
                                 fontWeight: FontWeight.w800,
                               ),
                               decoration: const InputDecoration(
-                                hintText: 'GAME CODE',
+                                hintText: 'CÓDIGO DE PARTIDA',
                                 hintStyle: TextStyle(color: Color(0xFF62695E)),
                                 isCollapsed: true,
                                 contentPadding: EdgeInsets.symmetric(
@@ -194,13 +190,13 @@ class _JoinGamePageState extends State<JoinGamePage> {
                           SizedBox(height: compact ? 24 : 30),
                           JungleActionButton(
                             key: const Key('confirm-join-game'),
-                            label: 'JOIN GAME',
+                            label: 'UNIRSE A PARTIDA',
                             width: buttonWidth,
                             height: buttonHeight,
                             loading: _joining,
                             semanticsLabel: _joining
-                                ? 'Joining game'
-                                : 'Join game',
+                                ? 'Uniéndose a la partida'
+                                : 'Unirse a partida',
                             onPressed: _joining ? null : _join,
                           ),
                           // Reserve the same space as Create Game's extra round
@@ -269,7 +265,7 @@ class _JoinGamePageState extends State<JoinGamePage> {
                             : () => Navigator.of(context).maybePop(),
                         borderRadius: BorderRadius.circular(12),
                         child: const Tooltip(
-                          message: 'Back to main menu',
+                          message: 'Volver al menú principal',
                           child: Icon(
                             Icons.arrow_back_rounded,
                             color: Colors.white,

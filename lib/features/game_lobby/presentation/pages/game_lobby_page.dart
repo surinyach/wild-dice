@@ -5,9 +5,14 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/assets/app_assets.dart';
 import '../../../../services/game_service.dart';
+import 'gameplay_page.dart';
+import 'game_finished_page.dart';
+import 'round_selection_page.dart';
 import '../../../../shared/widgets/jungle_action_button.dart';
 import '../../../../shared/widgets/jungle_background.dart';
-import '../../../../shared/widgets/future_feature_page.dart';
+import '../../../../shared/widgets/jungle_back_button.dart';
+import '../../../challenges/presentation/pages/custom_challenges_page.dart';
+import '../../../challenges/domain/challenge.dart';
 
 class GameLobbyPage extends StatefulWidget {
   const GameLobbyPage({
@@ -40,14 +45,29 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
         .listen(
           (updated) {
             if (!mounted || _navigated) return;
+
             setState(() {
               _gameError = updated == null
-                  ? 'This game no longer exists.'
+                  ? 'Esta partida ya no existe.'
                   : null;
               if (updated != null) game = updated;
             });
-            if (updated?.status == GameStatus.inProgress) {
+            if (updated?.status == GameStatus.finished) {
               _navigated = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!mounted) return;
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute<void>(
+                    builder: (_) => GameFinishedPage(
+                      game: updated!,
+                      gameService: widget.gameService,
+                    ),
+                  ),
+                );
+              });
+            } else if (updated?.status == GameStatus.inProgress) {
+              _navigated = true;
+              final startedGame = updated!;
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (!mounted) return;
                 Navigator.of(context).pushReplacement(
@@ -56,14 +76,20 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
                       name: '/gameplay',
                       arguments: updated,
                     ),
-                    builder: (_) => FutureFeaturePage(
-                      title: 'Gameplay',
-                      message: 'Gameplay is coming soon.',
-                      details: 'Your game has started.',
-                      icon: Icons.sports_esports_rounded,
-                      accentColor: Color(0xFF8BCB2A),
-                      onBack: () => widget.gameService.leaveGame(updated!.id),
-                    ),
+                    builder: (_) => hasPublishedRoundSelection(startedGame)
+                        ? RoundSelectionPage(
+                            game: startedGame,
+                            gameService: widget.gameService,
+                            challengePageBuilder: (selectedGame) =>
+                                GameplayPage(
+                                  game: selectedGame,
+                                  gameService: widget.gameService,
+                                ),
+                          )
+                        : GameplayPage(
+                            game: startedGame,
+                            gameService: widget.gameService,
+                          ),
                   ),
                 );
               });
@@ -72,7 +98,8 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
           onError: (Object error) {
             if (mounted) {
               setState(
-                () => _gameError = 'Could not refresh the game. Please retry.',
+                () => _gameError =
+                    'No se ha podido actualizar la partida. Inténtalo de nuevo.',
               );
             }
           },
@@ -97,7 +124,7 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
           content: Text(
             error is GameServiceException
                 ? error.message
-                : 'Could not start the game. Please try again.',
+                : 'No se ha podido iniciar la partida. Inténtalo de nuevo.',
           ),
         ),
       );
@@ -123,7 +150,7 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
           content: Text(
             error is GameServiceException
                 ? error.message
-                : 'Could not leave the game. Please try again.',
+                : 'No se ha podido abandonar la partida. Inténtalo de nuevo.',
           ),
         ),
       );
@@ -179,7 +206,8 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
             alignment: Alignment.topLeft,
             child: Padding(
               padding: const EdgeInsets.only(left: 12, top: 12),
-              child: _MainMenuBackButton(
+              child: JungleBackButton(
+                tooltip: 'Volver al menú principal',
                 onPressed: _leaving ? null : _leaveGameAndPop,
               ),
             ),
@@ -225,7 +253,7 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
                             mainAxisSize: MainAxisSize.max,
                             children: [
                               const Text(
-                                'GAME CODE',
+                                'CÓDIGO DE PARTIDA',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 18,
@@ -237,7 +265,7 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
                               Align(
                                 alignment: Alignment.center,
                                 child: Semantics(
-                                  label: 'Game code ${game.code}',
+                                  label: 'Código de partida ${game.code}',
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 24,
@@ -283,13 +311,13 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                '${game.totalRounds} rounds · Waiting for players',
+                                '${game.totalRounds} rondas · Esperando jugadores',
                                 style: const TextStyle(color: Colors.white70),
                               ),
                               const SizedBox(height: 36),
                               if (_leaving)
                                 const Text(
-                                  'Leaving game…',
+                                  'Saliendo de la partida…',
                                   style: TextStyle(color: Colors.white),
                                 ),
                               if (_gameError != null) ...[
@@ -299,7 +327,7 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
                                 ),
                                 TextButton(
                                   onPressed: _watchGame,
-                                  child: const Text('Retry game'),
+                                  child: const Text('Reintentar partida'),
                                 ),
                               ],
                               StreamBuilder<List<GamePlayer>>(
@@ -309,7 +337,7 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
                                     return Column(
                                       children: [
                                         const Text(
-                                          'Could not load players. Please try again.',
+                                          'No se han podido cargar los jugadores. Inténtalo de nuevo.',
                                           style: TextStyle(color: Colors.white),
                                         ),
                                         TextButton(
@@ -317,7 +345,7 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
                                             _players = widget.gameService
                                                 .watchPlayers(game.id);
                                           }),
-                                          child: const Text('Retry'),
+                                          child: const Text('Reintentar'),
                                         ),
                                       ],
                                     );
@@ -330,7 +358,7 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
                                   final players = snapshot.data!;
                                   if (players.isEmpty) {
                                     return const Text(
-                                      'Waiting for players',
+                                      'Esperando jugadores',
                                       style: TextStyle(color: Colors.white),
                                     );
                                   }
@@ -349,11 +377,48 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
                               ),
                               const Spacer(),
                               SizedBox(height: compact ? 24 : 30),
+                              if (isHost &&
+                                  widget.gameService
+                                      is CustomChallengeAccess) ...[
+                                StreamBuilder<List<Challenge>>(
+                                  stream:
+                                      (widget.gameService
+                                              as CustomChallengeAccess)
+                                          .watchCustomChallenges(game.id),
+                                  builder: (context, snapshot) => JungleActionButton(
+                                    key: const Key('custom-challenges-button'),
+                                    label:
+                                        'DESAFÍOS PERSONALIZADOS (${snapshot.data?.length ?? 0})',
+                                    fontSize: 15,
+                                    width: actionWidth,
+                                    height: actionHeight,
+                                    borderColor:
+                                        JungleButtonPalette.greenBorder,
+                                    gradientColors:
+                                        JungleButtonPalette.greenGradient,
+                                    glowColor: JungleButtonPalette.greenGlow,
+                                    onPressed: _leaving || _starting
+                                        ? null
+                                        : () => Navigator.of(context).push(
+                                            MaterialPageRoute<void>(
+                                              builder: (_) => CustomChallengesPage(
+                                                gameId: game.id,
+                                                hostUid: game.hostUid,
+                                                service:
+                                                    widget.gameService
+                                                        as CustomChallengeAccess,
+                                              ),
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                              ],
                               if (isHost)
                                 JungleActionButton(
                                   key: const Key('start-game-button'),
-                                  label: 'START GAME',
-                                  semanticsLabel: 'Start game',
+                                  label: 'INICIAR PARTIDA',
+                                  semanticsLabel: 'Iniciar partida',
                                   width: actionWidth,
                                   height: actionHeight,
                                   borderColor: const Color(0xFFB68A22),
@@ -370,7 +435,7 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
                                 ),
                               if (!isHost)
                                 const Text(
-                                  'Waiting for the host to start the game',
+                                  'Esperando a que el anfitrión inicie la partida',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(color: Colors.white),
                                 ),
@@ -385,48 +450,6 @@ class _GameLobbyPageState extends State<GameLobbyPage> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MainMenuBackButton extends StatelessWidget {
-  const _MainMenuBackButton({required this.onPressed});
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: 46,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: const Color(0xE61D254A),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xCC8BCB2A), width: 2),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x61000000),
-              blurRadius: 12,
-              offset: Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            key: const Key('game-lobby-back-button'),
-            onTap: onPressed,
-            borderRadius: BorderRadius.circular(12),
-            child: const Tooltip(
-              message: 'Back to main menu',
-              child: Icon(
-                Icons.arrow_back_rounded,
-                color: Colors.white,
-                size: 25,
-              ),
-            ),
-          ),
         ),
       ),
     );
@@ -481,7 +504,7 @@ class _PlayerCard extends StatelessWidget {
           ],
         ),
         subtitle: Text(
-          isHost ? 'HOST' : 'PLAYER',
+          isHost ? 'ANFITRIÓN' : 'JUGADOR',
           style: const TextStyle(color: Color(0xFF8BCB2A)),
         ),
       ),

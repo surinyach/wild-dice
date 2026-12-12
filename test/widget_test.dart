@@ -1,6 +1,8 @@
 import 'package:challenge_app/app.dart';
 import 'package:challenge_app/features/main_menu/domain/main_menu_identity.dart';
 import 'package:challenge_app/services/game_service.dart';
+import 'package:challenge_app/shared/widgets/jungle_action_button.dart';
+import 'package:challenge_app/shared/widgets/jungle_button_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,22 +16,32 @@ void main() {
     expect(find.byKey(const Key('avatar-picker')), findsOneWidget);
     expect(find.text('NICKNAME'), findsNothing);
     expect(find.text('Player'), findsNothing);
-    expect(find.text('your name'), findsOneWidget);
+    expect(find.text('tu nombre'), findsOneWidget);
     expect(
       tester
           .widget<TextField>(find.byKey(const Key('nickname-field')))
           .textAlign,
       TextAlign.center,
     );
-    expect(find.text('CREATE GAME'), findsOneWidget);
-    expect(find.text('JOIN GAME'), findsOneWidget);
+    expect(find.text('CREAR PARTIDA'), findsOneWidget);
+    expect(find.text('UNIRSE A PARTIDA'), findsOneWidget);
+    expect(find.byType(JungleActionButton), findsNWidgets(2));
+    final buttons = tester
+        .widgetList<JungleActionButton>(find.byType(JungleActionButton))
+        .toList();
+    expect(buttons[0].gradientColors, JungleButtonColors.mainMenuGradient);
+    expect(buttons[0].borderColor, JungleButtonColors.primaryBorder);
+    expect(buttons[1].gradientColors, JungleButtonPalette.goldGradient);
+    expect(buttons[0].fontSize, 25);
+    expect(buttons[1].fontSize, 25);
+    expect(buttons[0].width, buttons[1].width);
   });
 
   testWidgets('opens Create Game with logo and round options', (tester) async {
     await tester.pumpWidget(_testApp());
     await tester.pump(const Duration(seconds: 1));
 
-    await tester.tap(find.text('CREATE GAME'));
+    await tester.tap(find.text('CREAR PARTIDA'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('create-game-background')), findsOneWidget);
@@ -39,9 +51,9 @@ void main() {
     expect(find.byKey(const Key('round-3')), findsOneWidget);
     expect(find.byKey(const Key('round-5')), findsOneWidget);
     expect(find.byKey(const Key('round-10')), findsOneWidget);
-    expect(find.text('3 rounds'), findsOneWidget);
-    expect(find.text('5 rounds'), findsOneWidget);
-    expect(find.text('10 rounds'), findsOneWidget);
+    expect(find.text('3 rondas'), findsOneWidget);
+    expect(find.text('5 rondas'), findsOneWidget);
+    expect(find.text('10 rondas'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const Key('round-5')),
@@ -51,7 +63,7 @@ void main() {
     );
     expect(find.byKey(const Key('confirm-create-game')), findsOneWidget);
     expect(find.byKey(const Key('create-game-back-button')), findsOneWidget);
-    expect(find.text('CREATE GAME'), findsOneWidget);
+    expect(find.text('CREAR PARTIDA'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('round-10')));
     await tester.pumpAndSettle();
@@ -81,7 +93,7 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 1));
 
-      await tester.tap(find.text('CREATE GAME'));
+      await tester.tap(find.text('CREAR PARTIDA'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('round-10')));
       await tester.tap(find.byKey(const Key('confirm-create-game')));
@@ -95,7 +107,7 @@ void main() {
       expect(find.byKey(const Key('game-lobby-background')), findsOneWidget);
       expect(find.byKey(const Key('game-lobby-back-button')), findsOneWidget);
       expect(find.byKey(const Key('start-game-button')), findsOneWidget);
-      expect(find.text('START GAME'), findsOneWidget);
+      expect(find.text('INICIAR PARTIDA'), findsOneWidget);
       expect(
         tester
             .widget<SelectableText>(find.byKey(const Key('game-code')))
@@ -118,7 +130,7 @@ void main() {
     await tester.tap(find.byKey(const Key('avatar-picker')));
     await tester.pumpAndSettle();
 
-    expect(find.text('CHOOSE YOUR AVATAR'), findsOneWidget);
+    expect(find.text('ELIGE TU AVATAR'), findsOneWidget);
     expect(find.byKey(const Key('avatar-carousel')), findsOneWidget);
     expect(find.text('JAGUAR'), findsOneWidget);
     expect(find.text('AVATAR 01'), findsNothing);
@@ -127,11 +139,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(identity.avatarId, 'avatar_02');
-    expect(find.text('BLACK PANTHER'), findsOneWidget);
+    expect(find.text('PANTERA NEGRA'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('confirm-avatar')));
     await tester.pumpAndSettle();
-    expect(find.text('CHOOSE YOUR AVATAR'), findsNothing);
+    expect(find.text('ELIGE TU AVATAR'), findsNothing);
   });
 
   testWidgets('navigates to Join Game and back to the main menu', (
@@ -139,13 +151,13 @@ void main() {
   ) async {
     await tester.pumpWidget(_testApp());
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('JOIN GAME'));
+    await tester.tap(find.text('UNIRSE A PARTIDA'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('game-code-field')), findsOneWidget);
-    await tester.tap(find.byTooltip('Back to main menu'));
+    await tester.tap(find.byTooltip('Volver al menú principal'));
     await tester.pumpAndSettle();
-    expect(find.text('CREATE GAME'), findsOneWidget);
+    expect(find.text('CREAR PARTIDA'), findsOneWidget);
   });
 }
 
@@ -189,6 +201,9 @@ class _FakeGameSession implements GameSession {
 
   @override
   Future<void> startGame(String gameId) async {}
+
+  @override
+  Future<void> advanceRound(String gameId) async {}
 
   String? nickname;
   String? avatarId;
