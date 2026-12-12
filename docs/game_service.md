@@ -301,3 +301,12 @@ failures expose a resubscribe action. Navigation follows the shared stream.
 The current Join Game page is still a placeholder. Guest transition behavior
 is covered by opening the lobby directly in widget tests; end-to-end joining
 requires that separate flow. No Firebase configuration or rules are changed.
+# Custom challenge cleanup
+
+Custom challenges are stored under their game document. The host attempts to
+delete them in batches after a game finishes or is cancelled, and the results
+screen retries cleanup when the host opens it. Cleanup is client-driven: if all
+clients disconnect or a network error persists, documents can remain in the
+finished room until a host retries. A new game has a different document ID and
+does not reuse that room's challenges.
+

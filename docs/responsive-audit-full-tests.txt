@@ -1,0 +1,154 @@
+00:00 +0: loading C:/Users/mique/challenge-app/test/custom_challenge_page_test.dart
+00:00 +0: C:/Users/mique/challenge-app/test/custom_challenge_page_test.dart: fits a small phone with enlarged text and scrolling
+00:01 +1: C:/Users/mique/challenge-app/test/gameplay_responsive_test.dart: roulette phase fits mobile and desktop viewports
+00:01 +2: C:/Users/mique/challenge-app/test/game_lobby_test.dart: host sees shared players and only the actual host is labeled host
+00:02 +3: C:/Users/mique/challenge-app/test/custom_challenge_page_test.dart: requires notice acceptance for every new challenge
+00:02 +4: C:/Users/mique/challenge-app/test/custom_challenge_page_test.dart: requires notice acceptance for every new challenge
+00:02 +5: C:/Users/mique/challenge-app/test/custom_challenge_page_test.dart: requires notice acceptance for every new challenge
+00:03 +6: C:/Users/mique/challenge-app/test/custom_challenge_page_test.dart: requires notice acceptance for every new challenge
+00:03 +7: C:/Users/mique/challenge-app/test/custom_challenge_page_test.dart: requires notice acceptance for every new challenge
+00:03 +8: C:/Users/mique/challenge-app/test/custom_challenge_page_test.dart: requires notice acceptance for every new challenge
+00:03 +9: C:/Users/mique/challenge-app/test/custom_challenge_page_test.dart: requires notice acceptance for every new challenge
+00:03 +10: C:/Users/mique/challenge-app/test/custom_challenge_page_test.dart: requires notice acceptance for every new challenge
+00:03 +11: C:/Users/mique/challenge-app/test/game_lobby_test.dart: leave via arrow waits and allows retry
+00:03 +12: C:/Users/mique/challenge-app/test/game_lobby_test.dart: leave via arrow waits and allows retry
+00:03 +13: C:/Users/mique/challenge-app/test/game_lobby_test.dart: leave via arrow waits and allows retry
+00:03 +14: C:/Users/mique/challenge-app/test/join_game_test.dart: joins with current menu identity and replaces join with lobby
+00:03 +15: C:/Users/mique/challenge-app/test/join_game_test.dart: joins with current menu identity and replaces join with lobby
+00:03 +16: C:/Users/mique/challenge-app/test/join_game_test.dart: joins with current menu identity and replaces join with lobby
+00:03 +17: C:/Users/mique/challenge-app/test/join_game_test.dart: joins with current menu identity and replaces join with lobby
+00:04 +18: C:/Users/mique/challenge-app/test/join_game_test.dart: joins with current menu identity and replaces join with lobby
+00:04 +19: C:/Users/mique/challenge-app/test/join_game_test.dart: joins with current menu identity and replaces join with lobby
+00:04 +20: C:/Users/mique/challenge-app/test/join_game_test.dart: joins with current menu identity and replaces join with lobby
+00:05 +21: C:/Users/mique/challenge-app/test/join_game_test.dart: joins with current menu identity and replaces join with lobby
+00:05 +22: C:/Users/mique/challenge-app/test/join_game_test.dart: joins with current menu identity and replaces join with lobby
+00:05 +23: C:/Users/mique/challenge-app/test/join_game_test.dart: joins with current menu identity and replaces join with lobby
+00:06 +24: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: menu
+00:06 +25: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: menu
+00:06 +26: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: menu
+AUDIT|menu|280x480|A RenderFlex overflowed by 94 pixels on the bottom.
+AUDIT|menu|320x568|A RenderFlex overflowed by 6.0 pixels on the bottom.
+AUDIT|menu|640x360|A RenderFlex overflowed by 214 pixels on the bottom.
+AUDIT|menu|667x375|A RenderFlex overflowed by 199 pixels on the bottom.
+AUDIT|menu|844x390|A RenderFlex overflowed by 184 pixels on the bottom.
+AUDIT|menu|915x412|A RenderFlex overflowed by 162 pixels on the bottom.
+AUDIT|menu|1024x768|A RenderFlex overflowed by 16 pixels on the bottom.
+AUDIT|menu|640x480|A RenderFlex overflowed by 94 pixels on the bottom.
+AUDIT|menu|1280x720|A RenderFlex overflowed by 64 pixels on the bottom.
+AUDIT|menu|1366x768|A RenderFlex overflowed by 16 pixels on the bottom.
+AUDIT|menu|320x700|A RenderFlex overflowed by 84 pixels on the bottom.
+AUDIT|menu|1200x300|A RenderFlex overflowed by 274 pixels on the bottom.
+AUDIT_VARIANT|menu|320x568|dpr=2.0 scale=1.0 keyboard=0.0|A RenderFlex overflowed by 50 pixels on the bottom.
+AUDIT_VARIANT|menu|320x568|dpr=1.0 scale=2.0 keyboard=0.0|A RenderFlex overflowed by 50 pixels on the bottom.
+AUDIT_VARIANT|menu|390x844|dpr=1.0 scale=1.0 keyboard=300.0|A RenderFlex overflowed by 284 pixels on the bottom.
+AUDIT_VARIANT|menu|844x390|dpr=1.0 scale=1.5 keyboard=200.0|A RenderFlex overflowed by 428 pixels on the bottom.
+00:06 +27: C:/Users/mique/challenge-app/test/join_game_test.dart: empty code and missing menu identity are actionable
+00:06 +28: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:07 +29: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:07 +30: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:07 +31: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:07 +32: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:07 +33: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:07 +34: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:07 +35: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:07 +36: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:07 +37: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:07 +38: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:07 +39: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +40: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +41: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +42: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +43: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +44: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +45: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +46: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +47: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +48: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +49: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +50: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +51: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +52: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +53: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +54: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +55: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +56: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +57: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +58: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +59: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +60: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +61: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +62: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +63: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +64: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +65: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +66: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +67: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +68: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +69: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +70: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +71: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +72: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +73: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +74: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+00:08 +75: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: create
+AUDIT|create|280x480|A RenderFlex overflowed by 18 pixels on the right. || A RenderFlex overflowed by 49 pixels on the right. || A RenderFlex overflowed by 43 pixels on the right.
+AUDIT|create|280x600|A RenderFlex overflowed by 18 pixels on the right. || A RenderFlex overflowed by 49 pixels on the right. || A RenderFlex overflowed by 43 pixels on the right.
+AUDIT|create|320x568|A RenderFlex overflowed by 21 pixels on the right. || A RenderFlex overflowed by 16 pixels on the right.
+AUDIT|create|320x640|A RenderFlex overflowed by 21 pixels on the right. || A RenderFlex overflowed by 16 pixels on the right.
+AUDIT|create|319x699|A RenderFlex overflowed by 22 pixels on the right. || A RenderFlex overflowed by 16 pixels on the right.
+AUDIT|create|320x700|A RenderFlex overflowed by 21 pixels on the right. || A RenderFlex overflowed by 16 pixels on the right.
+AUDIT_VARIANT|create|320x568|dpr=2.0 scale=1.0 keyboard=0.0|A RenderFlex overflowed by 21 pixels on the right. || A RenderFlex overflowed by 16 pixels on the right.
+AUDIT_VARIANT|create|390x844|dpr=3.0 scale=1.5 keyboard=0.0|A RenderFlex overflowed by 43 pixels on the right. || A RenderFlex overflowed by 74 pixels on the right. || A RenderFlex overflowed by 81 pixels on the right.
+AUDIT_VARIANT|create|320x568|dpr=1.0 scale=2.0 keyboard=0.0|A RenderFlex overflowed by 190 pixels on the right. || A RenderFlex overflowed by 221 pixels on the right. || A RenderFlex overflowed by 241 pixels on the right.
+AUDIT_VARIANT|create|844x390|dpr=1.0 scale=1.5 keyboard=200.0|A RenderFlex overflowed by 8.0 pixels on the right. || A RenderFlex overflowed by 39 pixels on the right. || A RenderFlex overflowed by 46 pixels on the right.
+00:08 +76: C:/Users/mique/challenge-app/test/join_game_test.dart: allows a returning player to reconnect to a started game
+00:08 +77: C:/Users/mique/challenge-app/test/join_game_test.dart: allows a returning player to reconnect to a started game
+00:08 +78: C:/Users/mique/challenge-app/test/join_game_test.dart: allows a returning player to reconnect to a started game
+00:08 +79: C:/Users/mique/challenge-app/test/join_game_test.dart: allows a returning player to reconnect to a started game
+00:08 +80: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: join
+00:09 +81: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: join
+00:09 +82: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: join
+00:09 +83: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: join
+00:09 +84: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: join
+00:09 +85: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: join
+00:09 +86: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: join
+00:09 +87: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: join
+00:09 +88: C:/Users/mique/challenge-app/test/start_game_transition_test.dart: host navigates once from realtime status
+00:10 +89: C:/Users/mique/challenge-app/test/start_game_transition_test.dart: host navigates once from realtime status
+00:10 +90: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+00:10 +91: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+00:11 +92: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+00:11 +93: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+00:11 +94: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+00:11 +95: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+00:11 +96: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+00:11 +97: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+00:11 +98: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+00:11 +99: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+00:11 +100: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+00:12 +101: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+00:12 +102: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+00:12 +103: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+00:12 +104: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: lobby
+AUDIT|lobby|280x480|A RenderFlex overflowed by 8.0 pixels on the bottom.
+AUDIT|lobby|280x600|A RenderFlex overflowed by 8.0 pixels on the bottom.
+AUDIT_VARIANT|lobby|320x568|dpr=1.0 scale=2.0 keyboard=0.0|A RenderFlex overflowed by 200 pixels on the bottom.
+00:12 +105: C:/Users/mique/challenge-app/test/widget_test.dart: selects an avatar from the carousel bottom sheet
+00:12 +106: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: custom
+00:13 +107: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: custom
+00:14 +108: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: roulette
+AUDIT_VARIANT|roulette|844x390|dpr=1.0 scale=1.5 keyboard=200.0|A RenderFlex overflowed by 33 pixels on the bottom.
+00:15 +109: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: gameplay
+00:16 +110: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit viewport matrix: results
+AUDIT|results|280x480|Trailing widget consumes the entire tile width (including ListTile.contentPadding). Either resize the tile width so that the trailing widget plus any content padding do not exceed the tile width, or use a sized widget, or consider replacing ListTile with a custom widget. See also: https://api.flutter.dev/flutter/material/ListTile-class.html#material.ListTile.4 || RenderBox was not laid out: _RenderListTile#fb490 relayoutBoundary=up18 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderPadding#32159 relayoutBoundary=up17 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderPadding#15f94 relayoutBoundary=up16 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderSemanticsAnnotations#1ef60 relayoutBoundary=up15 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderPointerListener#6c6c6 relayoutBoundary=up14 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderSemanticsAnnotations#460a8 relayoutBoundary=up13 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderMouseRegion#37f33 relayoutBoundary=up12 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderSemanticsAnnotations#e034d relayoutBoundary=up11 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderSemanticsAnnotations#3bda7 relayoutBoundary=up10 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: _RenderInkFeatures#2ca76 relayoutBoundary=up9 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderCustomPaint#2efc6 relayoutBoundary=up8 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderPhysicalShape#5ee22 relayoutBoundary=up7 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderPadding#63f32 relayoutBoundary=up6 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderSemanticsAnnotations#f9b96 relayoutBoundary=up5 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderRepaintBoundary#e89cf relayoutBoundary=up4 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || 'package:flutter/src/rendering/sliver_multi_box_adaptor.dart': Failed assertion: line 629 pos 12: 'child.hasSize': is not true. || Null check operator used on a null value || Null check operator used on a null value || Null check operator used on a null value || Null check operator used on a null value
+AUDIT|results|280x600|Trailing widget consumes the entire tile width (including ListTile.contentPadding). Either resize the tile width so that the trailing widget plus any content padding do not exceed the tile width, or use a sized widget, or consider replacing ListTile with a custom widget. See also: https://api.flutter.dev/flutter/material/ListTile-class.html#material.ListTile.4 || RenderBox was not laid out: _RenderListTile#886d8 relayoutBoundary=up18 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderPadding#27696 relayoutBoundary=up17 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderPadding#3c157 relayoutBoundary=up16 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderSemanticsAnnotations#ba889 relayoutBoundary=up15 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderPointerListener#f3d6b relayoutBoundary=up14 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderSemanticsAnnotations#736dc relayoutBoundary=up13 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderMouseRegion#15725 relayoutBoundary=up12 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderSemanticsAnnotations#bed2e relayoutBoundary=up11 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderSemanticsAnnotations#5d8aa relayoutBoundary=up10 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: _RenderInkFeatures#42919 relayoutBoundary=up9 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderCustomPaint#b0427 relayoutBoundary=up8 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderPhysicalShape#7dc6a relayoutBoundary=up7 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderPadding#b566e relayoutBoundary=up6 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderSemanticsAnnotations#034a7 relayoutBoundary=up5 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || RenderBox was not laid out: RenderRepaintBoundary#633b9 relayoutBoundary=up4 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE 'package:flutter/src/rendering/box.dart': Failed assertion: line 2251 pos 12: 'hasSize' || 'package:flutter/src/rendering/sliver_multi_box_adaptor.dart': Failed assertion: line 629 pos 12: 'child.hasSize': is not true. || Null check operator used on a null value || Null check operator used on a null value || Null check operator used on a null value || Null check operator used on a null value
+AUDIT_VARIANT|results|320x568|dpr=1.0 scale=2.0 keyboard=0.0|A RenderFlex overflowed by 66 pixels on the bottom.
+AUDIT_VARIANT|results|844x390|dpr=1.0 scale=1.5 keyboard=200.0|A RenderFlex overflowed by 183 pixels on the bottom.
+00:17 +111: C:/Users/mique/challenge-app/test/responsive_audit_test.dart: audit challenge description rendered scale
+AUDIT_METRIC|card|320x568|textScale=1.0|effectiveTransform=0.589
+AUDIT_METRIC|card|320x568|textScale=1.7|effectiveTransform=0.310
+AUDIT_METRIC|card|390x844|textScale=1.0|effectiveTransform=0.552
+AUDIT_METRIC|card|390x844|textScale=1.7|effectiveTransform=0.287
+AUDIT_METRIC|card|844x390|textScale=1.0|effectiveTransform=0.498
+AUDIT_METRIC|card|844x390|textScale=1.7|effectiveTransform=0.323
+00:17 +112: All tests passed!

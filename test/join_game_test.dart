@@ -20,6 +20,9 @@ class FakeGames implements GameClient {
   Future<void> startGame(String gameId) async {}
 
   @override
+  Future<void> advanceRound(String gameId) async {}
+
+  @override
   Future<void> leaveGame(String gameId) async {}
 
   @override
@@ -56,6 +59,7 @@ class FakeGames implements GameClient {
   Completer<Game?>? pendingLookup;
   int lookups = 0;
   int joins = 0;
+  bool returningMember = false;
   String? code, nickname, avatarId, gameId;
   @override
   Future<Game?> findGameByJoinCode(String code) async {
@@ -72,6 +76,12 @@ class FakeGames implements GameClient {
     required String avatarId,
   }) async {
     joins++;
+    if (found?.status != GameStatus.lobby && !returningMember) {
+      throw const GameServiceException(
+        GameServiceErrorCode.gameUnavailable,
+        'Ya no es posible unirse a esta partida.',
+      );
+    }
     this.gameId = gameId;
     this.nickname = nickname;
     this.avatarId = avatarId;
@@ -113,7 +123,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('confirm-avatar')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('JOIN GAME'));
+    await tester.tap(find.text('UNIRSE A PARTIDA'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('nickname-field')), findsNothing);
     expect(find.byKey(const Key('avatar-picker')), findsNothing);
@@ -146,12 +156,12 @@ void main() {
   ) async {
     await open(tester);
     await submit(tester, '  ');
-    expect(find.text('Enter a game code.'), findsOneWidget);
+    expect(find.text('Introduce un código de partida.'), findsOneWidget);
     expect(service.lookups, 0);
     identity.updateNickname('');
     await submit(tester);
     expect(
-      find.text('Choose your nickname and avatar on the Main Menu first.'),
+      find.text('Primero elige tu nombre y avatar en el menú principal.'),
       findsOneWidget,
     );
     expect(service.joins, 0);
@@ -163,7 +173,9 @@ void main() {
     await open(tester);
     await submit(tester, '!invalid!');
     expect(
-      find.text('No game found. Check the code and try again.'),
+      find.text(
+        'No se ha encontrado la partida. Comprueba el código e inténtalo de nuevo.',
+      ),
       findsOneWidget,
     );
     expect(service.joins, 0);
@@ -176,23 +188,33 @@ void main() {
     GameStatus.finished,
     GameStatus.cancelled,
   ]) {
-    testWidgets('rejects ${status.value} before joining', (tester) async {
+    testWidgets('rejects a new player joining ${status.value}', (tester) async {
       service.found = game(status);
       await open(tester);
       await submit(tester);
       expect(
-        find.text('This game is no longer available to join.'),
+        find.text('Ya no es posible unirse a esta partida.'),
         findsOneWidget,
       );
-      expect(service.joins, 0);
+      expect(service.joins, 1);
     });
   }
+  testWidgets('allows a returning player to reconnect to a started game', (
+    tester,
+  ) async {
+    service.found = game(GameStatus.inProgress);
+    service.returningMember = true;
+    await open(tester);
+    await submit(tester);
+    expect(service.joins, 1);
+    expect(find.byKey(const Key('game-lobby-background')), findsOneWidget);
+  });
   testWidgets('lookup errors allow retry', (tester) async {
     service.failure = Exception('offline');
     await open(tester);
     await submit(tester);
     expect(
-      find.text('Could not join the game. Please try again.'),
+      find.text('No se ha podido entrar en la partida. Inténtalo de nuevo.'),
       findsOneWidget,
     );
     service.failure = null;
@@ -221,19 +243,19 @@ void main() {
       service.pendingLookup!.complete(game());
       await tester.pump();
       await tester.tap(find.byKey(const Key('confirm-join-game')));
-      await tester.tap(find.byTooltip('Back to main menu'));
+      await tester.tap(find.byTooltip('Volver al menú principal'));
       await tester.pump();
       expect(service.joins, 1);
       expect(find.byKey(const Key('game-code-field')), findsOneWidget);
       service.pendingJoin!.completeError(
         const GameServiceException(
           GameServiceErrorCode.gameUnavailable,
-          'This game is no longer available to join.',
+          'Ya no es posible unirse a esta partida.',
         ),
       );
       await tester.pumpAndSettle();
       expect(
-        find.text('This game is no longer available to join.'),
+        find.text('Ya no es posible unirse a esta partida.'),
         findsOneWidget,
       );
       service.pendingJoin = null;

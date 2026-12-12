@@ -184,7 +184,7 @@ class _FutureFeaturePageState extends State<FutureFeaturePage> {
                                   vertical: 9,
                                 ),
                                 child: Text(
-                                  'COMING SOON',
+                                  'PRÓXIMAMENTE',
                                   style: theme.textTheme.labelLarge?.copyWith(
                                     color: widget.accentColor,
                                     fontWeight: FontWeight.w900,
@@ -246,7 +246,7 @@ class _MainMenuBackButton extends StatelessWidget {
             onTap: onPressed,
             borderRadius: BorderRadius.circular(15),
             child: const Tooltip(
-              message: 'Back to main menu',
+              message: 'Volver al menú principal',
               child: Icon(
                 Icons.arrow_back_rounded,
                 color: Colors.white,

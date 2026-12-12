@@ -50,7 +50,8 @@ class _CreateGamePageState extends State<CreateGamePage> {
     } catch (_) {
       if (mounted) {
         setState(
-          () => _errorMessage = 'Could not create the game. Please try again.',
+          () => _errorMessage =
+              'No se ha podido crear la partida. Inténtalo de nuevo.',
         );
       }
     } finally {
@@ -106,8 +107,8 @@ class _CreateGamePageState extends State<CreateGamePage> {
                           SizedBox(height: compact ? 24 : 30),
                           JungleActionButton(
                             key: const Key('confirm-create-game'),
-                            label: 'CREATE GAME',
-                            semanticsLabel: 'Create game',
+                            label: 'CREAR PARTIDA',
+                            semanticsLabel: 'Crear partida',
                             width: buttonWidth,
                             height: buttonHeight,
                             loading: _isCreating,
@@ -175,7 +176,7 @@ class _MainMenuBackButton extends StatelessWidget {
             onTap: () => Navigator.of(context).maybePop(),
             borderRadius: BorderRadius.circular(12),
             child: const Tooltip(
-              message: 'Back to main menu',
+              message: 'Volver al menú principal',
               child: Icon(
                 Icons.arrow_back_rounded,
                 color: Colors.white,
@@ -208,12 +209,12 @@ class _RoundButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gradient = selected
-        ? const [Color(0xFF5C8F2B), Color(0xFF3D6C1D), Color(0xFF294C16)]
-        : const [Color(0xFF28583A), Color(0xFF1A432B), Color(0xFF102E1D)];
+        ? JungleButtonPalette.greenGradient
+        : JungleButtonPalette.roundGradient;
     return Semantics(
       button: true,
       selected: selected,
-      label: '$rounds rounds',
+      label: '$rounds rondas',
       child: SizedBox(
         width: width,
         height: height,
@@ -224,8 +225,8 @@ class _RoundButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: selected
-                  ? const Color(0xFFA7D943)
-                  : const Color(0xFF477354),
+                  ? JungleButtonPalette.greenBorder
+                  : JungleButtonPalette.roundBorder,
               width: 3,
             ),
             gradient: LinearGradient(
@@ -241,7 +242,10 @@ class _RoundButton extends StatelessWidget {
                 offset: Offset(0, 7),
               ),
               if (selected)
-                const BoxShadow(color: Color(0x669DDB2F), blurRadius: 14),
+                const BoxShadow(
+                  color: JungleButtonPalette.greenGlow,
+                  blurRadius: 14,
+                ),
             ],
           ),
           child: Material(
@@ -276,7 +280,7 @@ class _RoundButton extends StatelessWidget {
                           const SizedBox(width: 8),
                         ],
                         Text(
-                          '$rounds rounds',
+                          '$rounds rondas',
                           style: GoogleFonts.baloo2(
                             color: Colors.white,
                             fontSize: 25,

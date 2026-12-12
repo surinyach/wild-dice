@@ -8,6 +8,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/assets/app_assets.dart';
 import '../../../../core/routing/app_router.dart';
 import '../../../../shared/widgets/jungle_background.dart';
+import '../../../../shared/widgets/jungle_action_button.dart';
+import '../../../../shared/widgets/jungle_button_colors.dart';
 import '../../../../shared/widgets/wild_dice_logo.dart';
 import '../../domain/main_menu_identity.dart';
 
@@ -93,26 +95,58 @@ class _MainMenuState extends State<MainMenu> with TickerProviderStateMixin {
                           const SizedBox(height: 14),
                           _ButtonsEntrance(
                             animation: _entranceController,
-                            child: Column(
-                              children: [
-                                GameButton(
-                                  label: 'CREATE GAME',
-                                  icon: Icons.add,
-                                  color: const Color(0xFFFF5BA8),
-                                  onPressed: () => Navigator.of(
-                                    context,
-                                  ).pushNamed(AppRouter.createGame),
-                                ),
-                                const SizedBox(height: 14),
-                                GameButton(
-                                  label: 'JOIN GAME',
-                                  icon: Icons.login_rounded,
-                                  color: const Color(0xFF3DA7FF),
-                                  onPressed: () => Navigator.of(
-                                    context,
-                                  ).pushNamed(AppRouter.joinGame),
-                                ),
-                              ],
+                            child: LayoutBuilder(
+                              builder: (context, buttonConstraints) => Column(
+                                children: [
+                                  JungleActionButton(
+                                    label: 'CREAR PARTIDA',
+                                    width:
+                                        math.min(
+                                          buttonConstraints.maxWidth,
+                                          MediaQuery.sizeOf(context).width,
+                                        ) *
+                                        0.9,
+                                    height:
+                                        MediaQuery.sizeOf(context).height < 650
+                                        ? 62
+                                        : compact
+                                        ? 80
+                                        : 86,
+                                    borderColor:
+                                        JungleButtonColors.primaryBorder,
+                                    gradientColors:
+                                        JungleButtonColors.mainMenuGradient,
+                                    glowColor: JungleButtonColors.primaryGlow
+                                        .withValues(alpha: 0.18),
+                                    fontSize: 25,
+                                    highlightOpacity: 0.2,
+                                    onPressed: () => Navigator.of(
+                                      context,
+                                    ).pushNamed(AppRouter.createGame),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  JungleActionButton(
+                                    label: 'UNIRSE A PARTIDA',
+                                    width:
+                                        math.min(
+                                          buttonConstraints.maxWidth,
+                                          MediaQuery.sizeOf(context).width,
+                                        ) *
+                                        0.9,
+                                    height:
+                                        MediaQuery.sizeOf(context).height < 650
+                                        ? 62
+                                        : compact
+                                        ? 80
+                                        : 86,
+                                    fontSize: 25,
+                                    highlightOpacity: 0.2,
+                                    onPressed: () => Navigator.of(
+                                      context,
+                                    ).pushNamed(AppRouter.joinGame),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                           const Spacer(),
@@ -201,7 +235,7 @@ class _IdentityPicker extends StatelessWidget {
                           Semantics(
                             key: const Key('avatar-picker'),
                             button: true,
-                            label: 'Choose avatar',
+                            label: 'Elegir avatar',
                             child: Material(
                               color: Colors.transparent,
                               child: InkWell(
@@ -254,7 +288,7 @@ class _IdentityPicker extends StatelessWidget {
                                 fontWeight: FontWeight.w700,
                               ),
                               decoration: const InputDecoration(
-                                hintText: 'your name',
+                                hintText: 'tu nombre',
                                 hintStyle: TextStyle(
                                   color: Color(0xFF9B9B96),
                                   fontWeight: FontWeight.w500,
@@ -314,15 +348,15 @@ class _AvatarCarouselSheet extends StatefulWidget {
 class _AvatarCarouselSheetState extends State<_AvatarCarouselSheet> {
   static const _avatarNames = <String, String>{
     'avatar_01': 'JAGUAR',
-    'avatar_02': 'BLACK PANTHER',
+    'avatar_02': 'PANTERA NEGRA',
     'avatar_03': 'KOALA',
-    'avatar_04': 'WOLF',
-    'avatar_05': 'FROG',
-    'avatar_06': 'CROCODILE',
-    'avatar_07': 'TOUCAN',
-    'avatar_08': 'MONKEY',
+    'avatar_04': 'LOBO',
+    'avatar_05': 'RANA',
+    'avatar_06': 'COCODRILO',
+    'avatar_07': 'TUCÁN',
+    'avatar_08': 'MONO',
     'avatar_09': 'PANDA',
-    'avatar_10': 'SNAKE',
+    'avatar_10': 'SERPIENTE',
   };
 
   late final List<MapEntry<String, String>> _avatars;
@@ -396,7 +430,7 @@ class _AvatarCarouselSheetState extends State<_AvatarCarouselSheet> {
                         ),
                         SizedBox(height: compact ? 10 : 16),
                         Text(
-                          'CHOOSE YOUR AVATAR',
+                          'ELIGE TU AVATAR',
                           style: GoogleFonts.lilitaOne(
                             color: const Color(0xFFF3E5B8),
                             fontSize: compact ? 22 : 28,
@@ -461,7 +495,7 @@ class _AvatarCarouselSheetState extends State<_AvatarCarouselSheet> {
                                 left: 10,
                                 child: _CarouselArrow(
                                   icon: Icons.chevron_left_rounded,
-                                  label: 'Previous avatar',
+                                  label: 'Avatar anterior',
                                   enabled: _selectedIndex > 0,
                                   onPressed: () => _move(-1),
                                 ),
@@ -470,7 +504,7 @@ class _AvatarCarouselSheetState extends State<_AvatarCarouselSheet> {
                                 right: 10,
                                 child: _CarouselArrow(
                                   icon: Icons.chevron_right_rounded,
-                                  label: 'Next avatar',
+                                  label: 'Siguiente avatar',
                                   enabled: _selectedIndex < _avatars.length - 1,
                                   onPressed: () => _move(1),
                                 ),
@@ -530,7 +564,7 @@ class _AvatarCarouselSheetState extends State<_AvatarCarouselSheet> {
                             ),
                             icon: const Icon(Icons.check_rounded, size: 20),
                             label: Text(
-                              'CHOOSE',
+                              'ELEGIR',
                               style: GoogleFonts.lilitaOne(letterSpacing: .8),
                             ),
                           ),
@@ -1380,362 +1414,6 @@ class _TukTukPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class GameButton extends StatefulWidget {
-  const GameButton({
-    required this.label,
-    required this.icon,
-    required this.color,
-    required this.onPressed,
-    super.key,
-  });
-
-  final String label;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onPressed;
-
-  @override
-  State<GameButton> createState() => _GameButtonState();
-}
-
-class _GameButtonState extends State<GameButton> {
-  bool _isPressed = false;
-
-  void _setPressed(bool value) {
-    if (_isPressed == value) {
-      return;
-    }
-    setState(() => _isPressed = value);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = _GameButtonPalette.forLabel(widget.label);
-    final screenSize = MediaQuery.sizeOf(context);
-    final buttonHeight = screenSize.height < 650
-        ? 62.0
-        : screenSize.height < 700
-        ? 80.0
-        : 86.0;
-
-    return Listener(
-      onPointerDown: (_) => _setPressed(true),
-      onPointerUp: (_) => _setPressed(false),
-      onPointerCancel: (_) => _setPressed(false),
-      child: AnimatedScale(
-        scale: _isPressed ? 0.96 : 1,
-        duration: const Duration(milliseconds: 90),
-        curve: Curves.easeOut,
-        child: RepaintBoundary(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final availableWidth = constraints.maxWidth.isFinite
-                  ? constraints.maxWidth
-                  : screenSize.width;
-              final width = math.min(availableWidth, screenSize.width) * 0.9;
-
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: widget.onPressed,
-                child: SizedBox(
-                  width: width,
-                  height: buttonHeight,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(
-                        top: 8,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(24),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.38),
-                                blurRadius: 18,
-                                offset: const Offset(0, 8),
-                              ),
-                              BoxShadow(
-                                color: palette.shadowGlow.withValues(
-                                  alpha: 0.18,
-                                ),
-                                blurRadius: 18,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: palette.border, width: 3),
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: palette.gradient,
-                              stops: const [0, 0.48, 1],
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(22),
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.white.withValues(alpha: 0.2),
-                                Colors.transparent,
-                                Colors.black.withValues(alpha: 0.16),
-                              ],
-                              stops: const [0, 0.42, 1],
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 12,
-                        right: 12,
-                        top: 7,
-                        height: 4,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: palette.highlight.withValues(alpha: 0.72),
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.white.withValues(alpha: 0.18),
-                                blurRadius: 7,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 5,
-                        right: 5,
-                        bottom: 4,
-                        height: 14,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: palette.bottomEdge.withValues(alpha: 0.5),
-                            borderRadius: const BorderRadius.vertical(
-                              bottom: Radius.circular(18),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.18),
-                              width: 1,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Center(
-                        child: Transform.translate(
-                          offset: const Offset(0, -1),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Transform.translate(
-                                    offset: const Offset(0, 2),
-                                    child: Icon(
-                                      widget.icon,
-                                      color: Colors.black.withValues(
-                                        alpha: 0.22,
-                                      ),
-                                      size: 23,
-                                    ),
-                                  ),
-                                  Icon(
-                                    widget.icon,
-                                    color: const Color(0xFFF5EFD8),
-                                    size: 23,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(width: 10),
-                              _ButtonLabelText(label: widget.label),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _GameButtonPalette {
-  const _GameButtonPalette({
-    required this.gradient,
-    required this.border,
-    required this.highlight,
-    required this.bottomEdge,
-    required this.shadowGlow,
-    required this.leafColor,
-  });
-
-  final List<Color> gradient;
-  final Color border;
-  final Color highlight;
-  final Color bottomEdge;
-  final Color shadowGlow;
-  final Color leafColor;
-
-  factory _GameButtonPalette.forLabel(String label) {
-    final isCreate = label.toUpperCase().contains('CREATE');
-    if (isCreate) {
-      return const _GameButtonPalette(
-        gradient: [Color(0xFF8BCB2A), Color(0xFF6FAE19), Color(0xFF5A930F)],
-        border: Color(0xFF4D7A10),
-        highlight: Color(0xFFA9E24A),
-        bottomEdge: Color(0xFF356408),
-        shadowGlow: Color(0xFF8BCB2A),
-        leafColor: Color(0xFF6BBF2A),
-      );
-    }
-    return const _GameButtonPalette(
-      gradient: [Color(0xFFF2B129), Color(0xFFE08B13), Color(0xFFC36D08)],
-      border: Color(0xFF8C5208),
-      highlight: Color(0xFFFFD25A),
-      bottomEdge: Color(0xFF7A3D04),
-      shadowGlow: Color(0xFFF2B129),
-      leafColor: Color(0xFF6BBF2A),
-    );
-  }
-}
-
-class _ButtonLabelText extends StatelessWidget {
-  const _ButtonLabelText({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      label,
-      style: GoogleFonts.baloo2(
-        fontSize: 21,
-        height: 1,
-        letterSpacing: 0.6,
-        fontWeight: FontWeight.w900,
-        color: const Color(0xFFF7F4E8),
-        shadows: [
-          Shadow(
-            color: Colors.white.withValues(alpha: 0.16),
-            blurRadius: 1,
-            offset: const Offset(0, -1),
-          ),
-          Shadow(
-            color: Colors.black.withValues(alpha: 0.28),
-            blurRadius: 2,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ButtonLeafCluster extends StatelessWidget {
-  const _ButtonLeafCluster({required this.mirror, required this.color});
-
-  final bool mirror;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Transform.scale(
-      scaleX: mirror ? -1 : 1,
-      child: CustomPaint(
-        size: const Size(54, 42),
-        painter: _ButtonLeafClusterPainter(color),
-      ),
-    );
-  }
-}
-
-class _ButtonLeafClusterPainter extends CustomPainter {
-  const _ButtonLeafClusterPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final shadow = Paint()
-      ..color = Colors.black.withValues(alpha: 0.24)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-    final vein = Paint()
-      ..color = Colors.white.withValues(alpha: 0.28)
-      ..strokeWidth = 1.2
-      ..strokeCap = StrokeCap.round;
-
-    void leaf(Offset center, double length, double angle, Color leafColor) {
-      canvas
-        ..save()
-        ..translate(center.dx, center.dy)
-        ..rotate(angle);
-      final width = length * 0.44;
-      final path = Path()
-        ..moveTo(0, -length / 2)
-        ..cubicTo(width, -length * 0.24, width, length * 0.24, 0, length / 2)
-        ..cubicTo(-width, length * 0.24, -width, -length * 0.24, 0, -length / 2)
-        ..close();
-      canvas.drawPath(path.shift(const Offset(2, 3)), shadow);
-      canvas.drawPath(
-        path,
-        Paint()
-          ..shader =
-              LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [leafColor, const Color(0xFF3E8D1E)],
-              ).createShader(
-                Rect.fromCenter(
-                  center: Offset.zero,
-                  width: width,
-                  height: length,
-                ),
-              ),
-      );
-      canvas.drawLine(
-        Offset(0, -length * 0.32),
-        Offset(0, length * 0.34),
-        vein,
-      );
-      canvas.restore();
-    }
-
-    leaf(const Offset(17, 25), 34, -0.72, color);
-    leaf(const Offset(31, 19), 30, -0.18, const Color(0xFF7BD337));
-    leaf(const Offset(42, 29), 26, 0.48, const Color(0xFF4E9F24));
-  }
-
-  @override
-  bool shouldRepaint(covariant _ButtonLeafClusterPainter oldDelegate) {
-    return oldDelegate.color != color;
-  }
 }
 
 class _ButtonsEntrance extends StatelessWidget {

@@ -11,7 +11,7 @@ Game game(GameStatus status) => Game(
   code: 'ABCDE',
   status: status,
   hostUid: 'host',
-  currentRound: 0,
+  currentRound: 1,
   totalRounds: 5,
   data: const {},
 );
@@ -54,6 +54,9 @@ class Session implements GameSession {
   }
 
   @override
+  Future<void> advanceRound(String id) async {}
+
+  @override
   Future<Game> createGame({
     required String nickname,
     required String avatarId,
@@ -84,12 +87,24 @@ void main() {
       session.updates.add(game(GameStatus.inProgress));
       session.updates.add(game(GameStatus.inProgress));
       await tester.pumpAndSettle();
-      expect(find.text('Your game has started.'), findsOneWidget);
+      expect(find.text('RONDA 1 DE 5'), findsOneWidget);
       expect(find.byType(GameLobbyPage), findsNothing);
       expect(session.calls, 0);
-      expect(session.updates.hasListener, isFalse);
+      // The lobby is replaced, and the active game keeps watching updates.
+      expect(session.updates.hasListener, isTrue);
     });
   }
+
+  testWidgets('reconnecting to a finished game opens the final leaderboard', (
+    tester,
+  ) async {
+    final session = Session('guest');
+    await open(tester, session);
+    session.updates.add(game(GameStatus.finished));
+    await tester.pumpAndSettle();
+    expect(find.text('FIN DE LA PARTIDA • RESULTADOS'), findsOneWidget);
+    expect(find.text('MENÚ PRINCIPAL'), findsOneWidget);
+  });
 
   testWidgets('leaving after the game starts removes the player', (
     tester,
@@ -99,7 +114,7 @@ void main() {
     session.updates.add(game(GameStatus.inProgress));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Back to main menu'));
+    await tester.tap(find.byTooltip('Volver al menú principal'));
     await tester.pumpAndSettle();
 
     expect(session.leaves, 1);
@@ -134,7 +149,7 @@ void main() {
       expect(find.byType(GameLobbyPage), findsOneWidget);
       session.updates.add(game(GameStatus.inProgress));
       await tester.pumpAndSettle();
-      expect(find.text('Your game has started.'), findsOneWidget);
+      expect(find.text('RONDA 1 DE 5'), findsOneWidget);
     },
   );
 
@@ -147,12 +162,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('start-game-button')), findsNothing);
     expect(
-      find.text('Could not refresh the game. Please retry.'),
+      find.text('No se ha podido actualizar la partida. Inténtalo de nuevo.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Retry game'));
+    await tester.tap(find.text('Reintentar partida'));
     session.updates.add(game(GameStatus.inProgress));
     await tester.pumpAndSettle();
-    expect(find.text('Your game has started.'), findsOneWidget);
+    expect(find.text('RONDA 1 DE 5'), findsOneWidget);
   });
 }

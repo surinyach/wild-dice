@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/main_menu/domain/main_menu_identity.dart';
@@ -33,7 +34,14 @@ class _AppState extends State<App> {
     );
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Aguántame El Cubata',
+      title: 'Wild Dice',
+      locale: const Locale('es'),
+      supportedLocales: const [Locale('es')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: AppTheme.light,
       initialRoute: AppRouter.mainMenu,
       onGenerateRoute: router.onGenerateRoute,

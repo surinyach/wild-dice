@@ -11,6 +11,22 @@ service cloud.firestore {
         return /databases/$(database)/documents/games/$(gameId)/players/$(uid);
       }
 
+      function roundPath(roundId) {
+        return /databases/$(database)/documents/games/$(gameId)/rounds/$(roundId);
+      }
+
+      function gamePath() {
+        return /databases/$(database)/documents/games/$(gameId);
+      }
+      function isGameHost() {
+        return isAuthenticated() && get(gamePath()).data.hostUid == request.auth.uid;
+      }
+      function isActiveGameMember() {
+        return isAuthenticated() && exists(playerPath(request.auth.uid))
+          && get(playerPath(request.auth.uid)).data.get("active", true) == true
+          && request.auth.uid in get(gamePath()).data.get("activePlayerUids", []);
+      }
+
       function hasValidGameFields() {
         return request.resource.data.keys().hasAll([
           "code", "status", "hostUid", "playerCount", "currentRound",
@@ -19,7 +35,7 @@ service cloud.firestore {
         ]) && request.resource.data.keys().hasOnly([
           "code", "status", "hostUid", "playerCount", "currentRound",
           "totalRounds", "selectedChallengeType", "selectedPlayerUids",
-          "selectedChallengeId", "createdAt", "updatedAt"
+          "selectedChallengeId", "currentRoundId", "activePlayerUids", "createdAt", "updatedAt"
         ]);
       }
 
@@ -27,11 +43,18 @@ service cloud.firestore {
         let uid = request.auth.uid;
         let previousCount = resource.data.playerCount;
         let newCount = request.resource.data.playerCount;
+        let oldIds = resource.data.get("activePlayerUids", [resource.data.hostUid]);
+        let newIds = request.resource.data.activePlayerUids;
         return resource.data.status == "lobby"
           && request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(["playerCount", "updatedAt"])
+              .hasOnly(["playerCount", "activePlayerUids", "updatedAt"])
           && request.resource.data.updatedAt == request.time
           && (newCount == previousCount || newCount == previousCount + 1)
+          && newIds is list && newIds.size() == newCount
+          && newIds.toSet().size() == newIds.size()
+          && ((newCount == previousCount && newIds.toSet() == oldIds.toSet())
+            || (newCount == previousCount + 1 && !(uid in oldIds)
+              && uid in newIds && newIds.hasAll(oldIds)))
           && getAfter(playerPath(uid)).data.ownerUid == uid
           && getAfter(playerPath(uid)).data.number >= 1
           && getAfter(playerPath(uid)).data.number <= newCount;
@@ -40,33 +63,143 @@ service cloud.firestore {
       function isLeaving() {
         let uid = request.auth.uid;
         let remainingCount = resource.data.playerCount - 1;
+        let oldIds = resource.data.get("activePlayerUids", [resource.data.hostUid]);
+        let newIds = request.resource.data.activePlayerUids;
         return exists(playerPath(uid))
-          && !existsAfter(playerPath(uid))
+          && get(playerPath(uid)).data.get("active", true) == true
+          && ((resource.data.status == "lobby" && !existsAfter(playerPath(uid)))
+            || (resource.data.status == "in_progress"
+              && existsAfter(playerPath(uid))
+              && getAfter(playerPath(uid)).data.get("active", true) == false))
           && remainingCount >= 0
           && request.resource.data.playerCount == remainingCount
+          && newIds is list && newIds.size() == remainingCount
+          && newIds.toSet().size() == newIds.size()
+          && !(uid in newIds) && uid in oldIds && oldIds.hasAll(newIds)
           && request.resource.data.updatedAt == request.time
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            "playerCount", "updatedAt", "hostUid", "status"
+            "playerCount", "activePlayerUids", "updatedAt", "hostUid", "status"
           ])
           && ((remainingCount == 0
               && request.resource.data.status == "cancelled"
               && request.resource.data.hostUid == resource.data.hostUid)
             || (remainingCount > 0
               && request.resource.data.status == resource.data.status
+              && ((uid != resource.data.hostUid
+                    && request.resource.data.hostUid == resource.data.hostUid)
+                || (uid == resource.data.hostUid
+                    && get(playerPath(request.resource.data.hostUid)).data.number == 2))
               && existsAfter(playerPath(request.resource.data.hostUid))
+              && getAfter(playerPath(request.resource.data.hostUid)).data.get("active", true) == true
               && getAfter(playerPath(request.resource.data.hostUid)).data.number
                   == 1));
       }
 
       function isStarting() {
         return resource.data.hostUid == request.auth.uid
-          && resource.data.status == "lobby"
+          && (resource.data.status == "lobby"
+            || (resource.data.status == "in_progress"
+              && resource.data.currentRound == 1
+              && resource.data.selectedChallengeId == null))
           && request.resource.data.status == "in_progress"
           && request.resource.data.hostUid == resource.data.hostUid
           && request.resource.data.playerCount == resource.data.playerCount
+          && request.resource.data.activePlayerUids is list
+          && request.resource.data.activePlayerUids.size() == resource.data.playerCount
+          && request.resource.data.activePlayerUids.toSet().size() == resource.data.playerCount
+          && (resource.data.get("activePlayerUids", null) == null
+            || request.resource.data.activePlayerUids.toSet() == resource.data.activePlayerUids.toSet())
+          && request.resource.data.totalRounds == resource.data.totalRounds
+          && request.resource.data.currentRound == 1
+          && request.resource.data.currentRoundId is string
+          && getAfter(roundPath(request.resource.data.currentRoundId)).data.number == 1
+          && request.resource.data.selectedChallengeType in ["normal", "wild", "pvp"]
+          && request.resource.data.selectedChallengeId is string
+          && request.resource.data.selectedPlayerUids is list
+          && ((request.resource.data.selectedChallengeType in ["normal", "wild"]
+                && request.resource.data.selectedPlayerUids.size() == 1
+                && exists(playerPath(request.resource.data.selectedPlayerUids[0])))
+            || (request.resource.data.selectedChallengeType == "pvp"
+                && request.resource.data.selectedPlayerUids.size() == 2
+                && request.resource.data.selectedPlayerUids[0]
+                    != request.resource.data.selectedPlayerUids[1]
+                && exists(playerPath(request.resource.data.selectedPlayerUids[0]))
+                && exists(playerPath(request.resource.data.selectedPlayerUids[1]))))
           && request.resource.data.updatedAt == request.time
           && request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(["status", "updatedAt"]);
+              .hasOnly([
+                "status", "currentRound", "selectedChallengeType",
+                "selectedPlayerUids", "selectedChallengeId", "currentRoundId", "activePlayerUids", "updatedAt"
+              ]);
+      }
+
+      function isAdvancingRound() {
+        let nextRound = resource.data.currentRound + 1;
+        return resource.data.hostUid == request.auth.uid
+          && resource.data.status == "in_progress"
+          && resource.data.get("currentRoundId", null) is string
+          && get(roundPath(resource.data.currentRoundId)).data.status == "finalized"
+          && getAfter(roundPath(resource.data.currentRoundId)).data.status == "finalized"
+          && request.resource.data.status == "in_progress"
+          && nextRound <= resource.data.totalRounds
+          && request.resource.data.currentRound == nextRound
+          && request.resource.data.currentRoundId is string
+          && request.resource.data.currentRoundId != resource.data.currentRoundId
+          && !exists(roundPath(request.resource.data.currentRoundId))
+          && getAfter(roundPath(request.resource.data.currentRoundId)).data.number == nextRound
+          && request.resource.data.hostUid == resource.data.hostUid
+          && request.resource.data.totalRounds == resource.data.totalRounds
+          && request.resource.data.playerCount == resource.data.playerCount
+          && request.resource.data.selectedChallengeType in ["normal", "wild", "pvp"]
+          && request.resource.data.selectedChallengeId is string
+          && request.resource.data.selectedPlayerUids is list
+          && ((request.resource.data.selectedChallengeType in ["normal", "wild"]
+                && request.resource.data.selectedPlayerUids.size() == 1
+                && exists(playerPath(request.resource.data.selectedPlayerUids[0])))
+            || (request.resource.data.selectedChallengeType == "pvp"
+                && request.resource.data.selectedPlayerUids.size() == 2
+                && request.resource.data.selectedPlayerUids[0]
+                    != request.resource.data.selectedPlayerUids[1]
+                && exists(playerPath(request.resource.data.selectedPlayerUids[0]))
+                && exists(playerPath(request.resource.data.selectedPlayerUids[1]))))
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            "currentRound", "selectedChallengeType", "selectedChallengeId",
+            "selectedPlayerUids", "currentRoundId", "updatedAt"
+          ]);
+      }
+
+      function isFinishing() {
+        return resource.data.hostUid == request.auth.uid
+          && resource.data.status == "in_progress"
+          && resource.data.currentRound == resource.data.totalRounds
+          && resource.data.get("currentRoundId", null) is string
+          && get(roundPath(resource.data.currentRoundId)).data.status == "finalized"
+          && getAfter(roundPath(resource.data.currentRoundId)).data.status == "finalized"
+          && request.resource.data.status == "finished"
+          && request.resource.data.currentRound == resource.data.currentRound
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["status", "updatedAt"])
+          && request.resource.data.updatedAt == request.time;
+      }
+
+      function isInitializingVoting() {
+        let oldRoundId = resource.data.get("currentRoundId", null);
+        let ids = request.resource.data.activePlayerUids;
+        return resource.data.hostUid == request.auth.uid
+          && resource.data.status == "in_progress"
+          && resource.data.selectedChallengeId is string
+          && (oldRoundId == null || !exists(roundPath(oldRoundId)))
+          && request.resource.data.currentRoundId is string
+          && !exists(roundPath(request.resource.data.currentRoundId))
+          && getAfter(roundPath(request.resource.data.currentRoundId)).data.number == resource.data.currentRound
+          && ids is list && ids.size() == resource.data.playerCount
+          && ids.toSet().size() == ids.size()
+          && (resource.data.get("activePlayerUids", null) == null
+            || ids.toSet() == resource.data.activePlayerUids.toSet())
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["currentRoundId", "activePlayerUids", "updatedAt"]);
       }
 
       allow read: if isAuthenticated();
@@ -75,16 +208,159 @@ service cloud.firestore {
         && request.resource.data.hostUid == request.auth.uid
         && request.resource.data.status == "lobby"
         && request.resource.data.playerCount == 1
+        && request.resource.data.activePlayerUids == [request.auth.uid]
         && getAfter(playerPath(request.auth.uid)).data.ownerUid
             == request.auth.uid
         && getAfter(playerPath(request.auth.uid)).data.number == 1
         && request.resource.data.currentRound == 1
+        && request.resource.data.currentRoundId == null
         && request.resource.data.totalRounds > 0
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
       allow update: if isAuthenticated()
-        && (isJoining() || isLeaving() || isStarting());
+        && (isJoining() || isLeaving() || isStarting()
+          || isAdvancingRound() || isFinishing() || isInitializingVoting());
       allow delete: if false;
+
+      match /customChallenges/{challengeId} {
+        function validChallenge() {
+          let data = request.resource.data;
+          return data.keys().hasAll(["description", "category", "createdAt"])
+            && data.keys().hasOnly(["title", "description", "category", "createdAt"])
+            && (!data.keys().hasAny(["title"]) || (data.title is string && data.title.size() > 0 && data.title.size() <= 60 && data.title.matches("(?s).*\\S.*")))
+            && data.description is string && data.description.size() > 0
+            && data.description.size() <= 250 && data.description.matches("(?s).*\\S.*")
+            && data.category in ["normal", "wild", "pvp"] && data.createdAt is timestamp;
+        }
+        allow get: if (isGameHost() && get(gamePath()).data.status in ["lobby", "in_progress", "finished", "cancelled"])
+          || (isActiveGameMember() && get(gamePath()).data.status == "in_progress"
+            && get(gamePath()).data.selectedChallengeId == challengeId
+            && get(gamePath()).data.selectedChallengeType == resource.data.category);
+        allow list: if isGameHost() && get(gamePath()).data.status in ["lobby", "in_progress", "finished", "cancelled"];
+        allow create: if isGameHost() && get(gamePath()).data.status == "lobby"
+          && getAfter(gamePath()).data.status == "lobby" && validChallenge() && request.resource.data.keys().hasAll(["title"])
+          && request.resource.data.createdAt == request.time;
+        allow update: if isGameHost() && get(gamePath()).data.status == "lobby"
+          && getAfter(gamePath()).data.status == "lobby" && validChallenge()
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isGameHost() && getAfter(gamePath()).data.status in ["lobby", "finished", "cancelled"];
+      }
+
+      match /rounds/{roundId} {
+        function gameBefore() {
+          return get(/databases/$(database)/documents/games/$(gameId)).data;
+        }
+        function gameAfter() {
+          return getAfter(/databases/$(database)/documents/games/$(gameId)).data;
+        }
+        function isCurrentRound() {
+          return gameBefore().status == "in_progress"
+            && gameBefore().currentRoundId == roundId
+            && resource.data.number == gameBefore().currentRound;
+        }
+        function emptyCounts(counts) {
+          return counts == {"completed": 0, "failed": 0, "playerA": 0,
+            "playerB": 0, "neither": 0};
+        }
+        function validChoice(choice) {
+          return (resource.data.type in ["normal", "wild"]
+              && choice in ["completed", "failed"])
+            || (resource.data.type == "pvp"
+              && choice in ["playerA", "playerB", "neither"]);
+        }
+        function voteDelta(choice) {
+          let oldVote = resource.data.votes.get(request.auth.uid, "");
+          let newVote = request.resource.data.votes.get(request.auth.uid, "");
+          return (newVote == choice ? 1 : 0) - (oldVote == choice ? 1 : 0);
+        }
+        function isVote() {
+          let old = resource.data;
+          let next = request.resource.data;
+          return isCurrentRound() && old.status == "open"
+            && request.auth.uid in old.eligibleVoterUids
+            && exists(playerPath(request.auth.uid))
+            && get(playerPath(request.auth.uid)).data.get("active", true) == true
+            && validChoice(next.votes.get(request.auth.uid, ""))
+            && next.diff(old).affectedKeys().hasOnly(["votes", "counts"])
+            && next.votes.diff(old.votes).affectedKeys().hasOnly([request.auth.uid])
+            && next.counts.keys().hasOnly(["completed", "failed", "playerA", "playerB", "neither"])
+            && next.counts.completed == old.counts.completed + voteDelta("completed")
+            && next.counts.failed == old.counts.failed + voteDelta("failed")
+            && next.counts.playerA == old.counts.playerA + voteDelta("playerA")
+            && next.counts.playerB == old.counts.playerB + voteDelta("playerB")
+            && next.counts.neither == old.counts.neither + voteDelta("neither");
+        }
+        function majority(choice) {
+          return resource.data.counts[choice] * 2 > resource.data.eligibleVoterUids.size();
+        }
+        function expectedWinner() {
+          return ((resource.data.type in ["normal", "wild"] && majority("completed"))
+                || (resource.data.type == "pvp" && majority("playerA")))
+              ? resource.data.selectedPlayerUids[0]
+              : (resource.data.type == "pvp" && majority("playerB"))
+                ? resource.data.selectedPlayerUids[1] : null;
+        }
+        function expectedPoints() {
+          return expectedWinner() == null ? 0
+            : resource.data.type == "normal" ? 10
+            : resource.data.type == "wild" ? 30 : 15;
+        }
+        function expectedOutcome() {
+          return expectedWinner() != null
+            ? (resource.data.type == "pvp" ? "playerWon" : "completed")
+            : ((resource.data.type == "pvp" && majority("neither"))
+                || (resource.data.type != "pvp" && majority("failed")))
+              ? "failed" : "noMajority";
+        }
+        function isFinalizing() {
+          let next = request.resource.data;
+          return isCurrentRound() && resource.data.status == "open"
+            && (request.auth.uid in resource.data.eligibleVoterUids
+              || request.auth.uid == gameBefore().hostUid)
+            && (resource.data.votes.size() == resource.data.eligibleVoterUids.size()
+              || request.auth.uid == gameBefore().hostUid)
+            && next.diff(resource.data).affectedKeys().hasOnly(["status", "outcome", "winnerUid", "points"])
+            && next.status == "finalized" && next.outcome == expectedOutcome()
+            && next.winnerUid == expectedWinner() && next.points == expectedPoints()
+            && (next.points == 0
+              || getAfter(playerPath(next.winnerUid)).data.score
+                == get(playerPath(next.winnerUid)).data.score + next.points);
+        }
+        function isReopening() {
+          let next = request.resource.data;
+          return isCurrentRound() && request.auth.uid == gameBefore().hostUid
+            && resource.data.status == "finalized"
+            && next.diff(resource.data).affectedKeys().hasOnly(["status", "outcome", "winnerUid", "points", "votes", "counts"])
+            && next.status == "open" && next.outcome == null
+            && next.winnerUid == null && next.points == 0
+            && next.votes == {} && emptyCounts(next.counts)
+            && (resource.data.points == 0
+              || getAfter(playerPath(resource.data.winnerUid)).data.score
+                == get(playerPath(resource.data.winnerUid)).data.score - resource.data.points);
+        }
+        allow read: if isAuthenticated() && exists(playerPath(request.auth.uid));
+        allow create: if isAuthenticated()
+          && request.auth.uid == gameAfter().hostUid
+          && gameAfter().status == "in_progress" && gameAfter().currentRoundId == roundId
+          && request.resource.data.keys().hasAll(["number", "type", "challengeId", "selectedPlayerUids", "eligibleVoterUids", "votes", "counts", "status", "outcome", "winnerUid", "points"])
+          && request.resource.data.keys().hasOnly(["number", "type", "challengeId", "selectedPlayerUids", "eligibleVoterUids", "votes", "counts", "status", "outcome", "winnerUid", "points"])
+          && request.resource.data.number == gameAfter().currentRound
+          && request.resource.data.type == gameAfter().selectedChallengeType
+          && request.resource.data.challengeId is string
+          && request.resource.data.challengeId == gameAfter().selectedChallengeId
+          && request.resource.data.selectedPlayerUids == gameAfter().selectedPlayerUids
+          && request.resource.data.eligibleVoterUids is list
+          && request.resource.data.eligibleVoterUids.size() == gameAfter().playerCount
+          && request.resource.data.eligibleVoterUids.toSet().size() == request.resource.data.eligibleVoterUids.size()
+          && request.resource.data.eligibleVoterUids.toSet() == gameAfter().activePlayerUids.toSet()
+          && request.resource.data.eligibleVoterUids.hasAll(request.resource.data.selectedPlayerUids)
+          && request.auth.uid in request.resource.data.eligibleVoterUids
+          && request.resource.data.votes == {} && emptyCounts(request.resource.data.counts)
+          && request.resource.data.status == "open" && request.resource.data.outcome == null
+          && request.resource.data.winnerUid == null && request.resource.data.points == 0;
+        allow update: if isAuthenticated() && (isVote() || isFinalizing() || isReopening());
+        allow delete: if false;
+      }
 
       match /players/{playerId} {
         function gameBefore() {
@@ -107,13 +383,14 @@ service cloud.firestore {
           return request.resource.data.keys().hasAll([
             "ownerUid", "nickname", "avatarId", "score", "number"
           ]) && request.resource.data.keys().hasOnly([
-            "ownerUid", "nickname", "avatarId", "score", "number"
+            "ownerUid", "nickname", "avatarId", "score", "number", "active"
           ]);
         }
 
         function isRenumberingAfterDeparture() {
           return gameAfter().playerCount == gameBefore().playerCount - 1
-            && !existsAfter(playerPath(request.auth.uid))
+            && request.auth.uid in gameBefore().activePlayerUids
+            && !(request.auth.uid in gameAfter().activePlayerUids)
             && request.resource.data.ownerUid == resource.data.ownerUid
             && request.resource.data.diff(resource.data).affectedKeys()
                 .hasOnly(["number"])
@@ -122,11 +399,36 @@ service cloud.firestore {
             && request.resource.data.number <= gameAfter().playerCount;
         }
 
+        function isLeavingActiveGame() {
+          return ownsPlayer()
+            && gameBefore().status == "in_progress"
+            && resource.data.get("active", true) == true
+            && request.resource.data.active == false
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["active"])
+            && gameAfter().playerCount == gameBefore().playerCount - 1;
+        }
+
+        function isRoundScoreChange() {
+          let roundId = gameBefore().currentRoundId;
+          let before = get(roundPath(roundId)).data;
+          let after = getAfter(roundPath(roundId)).data;
+          return gameBefore().status == "in_progress"
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["score"])
+            && ((before.status == "open" && after.status == "finalized"
+                && after.winnerUid == playerId && after.points > 0
+                && request.resource.data.score == resource.data.score + after.points)
+              || (before.status == "finalized" && after.status == "open"
+                && before.winnerUid == playerId && before.points > 0
+                && request.resource.data.score == resource.data.score - before.points
+                && request.resource.data.score >= 0));
+        }
+
         allow read: if isAuthenticated();
         allow create: if ownsPlayer()
           && hasValidPlayerFields()
           && request.resource.data.ownerUid == request.auth.uid
           && request.resource.data.score == 0
+          && request.resource.data.get("active", true) == true
           && request.resource.data.number is int
           && request.resource.data.number >= 1
           && request.resource.data.number <= gameAfter().playerCount
@@ -136,12 +438,16 @@ service cloud.firestore {
             && request.resource.data.ownerUid == resource.data.ownerUid
             && request.resource.data.score == resource.data.score
             && request.resource.data.number == resource.data.number
+            && request.resource.data.get("active", true) == true
             && request.resource.data.diff(resource.data).affectedKeys()
-                .hasOnly(["nickname", "avatarId"])
+                .hasOnly(["nickname", "avatarId", "active"])
             && gameAfter().status == "lobby")
-          || (isAuthenticated() && isRenumberingAfterDeparture());
+          || (isAuthenticated() && isRenumberingAfterDeparture())
+          || isLeavingActiveGame()
+          || (isAuthenticated() && isRoundScoreChange());
         allow delete: if ownsPlayer()
           && resource.data.ownerUid == request.auth.uid
+          && gameBefore().status == "lobby"
           && gameAfter().playerCount == gameBefore().playerCount - 1;
       }
     }
